@@ -1,0 +1,53 @@
+import type { NextConfig } from 'next'
+
+const withPWA = require('next-pwa')({
+    dest: 'public',
+    register: true,
+    skipWaiting: true,
+    disable: process.env.NODE_ENV === 'development',
+    runtimeCaching: [
+        {
+            urlPattern: /^https:\/\/maps\.googleapis\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+                cacheName: 'google-maps',
+                expiration: { maxEntries: 50, maxAgeSeconds: 86400 },
+            },
+        },
+        {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+                cacheName: 'google-fonts-stylesheets',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+        },
+        {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+                cacheName: 'google-fonts-webfonts',
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+        },
+    ],
+})
+
+const nextConfig: NextConfig = {
+    images: {
+        remotePatterns: [
+            { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+            { protocol: 'https', hostname: '*.googleusercontent.com' },
+            { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
+            { protocol: 'https', hostname: '*.supabase.co' },
+        ],
+    },
+    experimental: {
+        serverComponentsExternalPackages: ['@prisma/client', 'prisma'],
+        serverActions: {
+            allowedOrigins: ['localhost:2026', 'r3xm7018-2026.asse.devtunnels.ms'],
+        },
+    },
+}
+
+module.exports = withPWA(nextConfig)

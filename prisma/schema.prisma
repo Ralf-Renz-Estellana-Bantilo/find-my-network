@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  googleId      String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts         Account[]
+  sessions         Session[]
+  ownedGroups      Group[]            @relation("GroupOwner")
+  groupMemberships GroupMember[]
+  locationHistory  LocationHistory[]
+  pins             LocationPin[]
+  notifications    Notification[]
+  settings         UserSettings?
+  sentInvitations  Invitation[]       @relation("InvitationSender")
+}
+
+model UserSettings {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  theme                 String   @default("system")
+  locationSharing       Boolean  @default(true)
+  notificationsEnabled  Boolean  @default(true)
+  arrivalNotifications  Boolean  @default(true)
+  departureNotifications Boolean @default(true)
+  batteryOptimization   Boolean  @default(false)
+  updateIntervalSeconds Int      @default(5)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Group {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  privacy     GroupPrivacy @default(INVITE_ONLY)
+  color       String      @default("#0058bd")
+  icon        String      @default("users")
+  ownerId     String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  owner       User         @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     GroupMember[]
+  pins        LocationPin[]
+  invitations Invitation[]
+}
+
+enum GroupPrivacy {
+  PRIVATE
+  INVITE_ONLY
+}
+
+model GroupMember {
+  id       String     @id @default(cuid())
+  groupId  String
+  userId   String
+  role     MemberRole @default(MEMBER)
+  joinedAt DateTime   @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+enum MemberRole {
+  OWNER
+  MODERATOR
+  MEMBER
+}
+
+model LocationHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  latitude  Float
+  longitude Float
+  accuracy  Float?
+  altitude  Float?
+  speed     Float?
+  heading   Float?
+  battery   Float?
+  address   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model LocationPin {
+  id          String      @id @default(cuid())
+  userId      String
+  groupId     String?
+  name        String
+  description String?
+  category    PinCategory @default(CUSTOM)
+  color       String      @default("#0058bd")
+  icon        String      @default("map-pin")
+  latitude    Float
+  longitude   Float
+  address     String?
+  isPublic    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group Group? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+}
+
+enum PinCategory {
+  HOME
+  OFFICE
+  MEETING_POINT
+  RESTAURANT
+  HOTEL
+  EMERGENCY
+  PARKING
+  CUSTOM
+}
+
+model Invitation {
+  id        String           @id @default(cuid())
+  code      String           @unique @default(cuid())
+  groupId   String
+  senderId  String
+  maxUses   Int?
+  usedCount Int              @default(0)
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+
+  group  Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender User  @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+enum NotificationType {
+  MEMBER_JOINED
+  MEMBER_LEFT
+  LOCATION_ARRIVED
+  LOCATION_DEPARTED
+  MEMBER_OFFLINE
+  PIN_ADDED
+  GROUP_INVITE
+  SOS_ALERT
+}

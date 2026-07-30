@@ -1,0 +1,14 @@
+{
+    "extends": "next/core-web-vitals",
+    "rules": {
+        "no-console": "error",
+        "no-unused-vars": "warn",
+        "no-empty-function": "error"
+    },
+    "overrides": [
+        {
+            "files": ["server/**/*.ts", "lib/socket-server.ts"],
+            "rules": { "no-console": "off" }
+        }
+    ]
+}

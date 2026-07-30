@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Supabaze tokens */
+        --background: 0 0% 100%;
+        --foreground: 0 0% 9%;
+        --card: 0 0% 100%;
+        --card-foreground: 0 0% 9%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 0 0% 9%;
+        --primary: 152 60% 53%;
+        --primary-foreground: 0 0% 9%;
+        --secondary: 0 0% 9%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 0 0% 96%;
+        --muted-foreground: 0 0% 44%;
+        --accent: 0 0% 93%;
+        --accent-foreground: 0 0% 9%;
+        --destructive: 6 100% 51%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 0 0% 87%;
+        --input: 0 0% 87%;
+        --ring: 152 60% 53%;
+        --radius: 6px;
+
+        --color-primary: #3ecf8e;
+        --color-primary-deep: #24b47e;
+        --color-primary-soft: #4ade80;
+        --color-ink: #171717;
+        --color-ink-mute: #707070;
+        --color-canvas: #ffffff;
+        --color-canvas-soft: #fafafa;
+        --color-canvas-night: #1c1c1c;
+        --color-canvas-night-soft: #202020;
+        --color-hairline: #dfdfdf;
+        --color-hairline-cool: #ededed;
+        --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+        --nav-height: 72px;
+    }
+    
+    .dark {
+        --background: 0 0% 11%;
+        --foreground: 0 0% 100%;
+        --card: 0 0% 11%;
+        --card-foreground: 0 0% 100%;
+        --popover: 0 0% 13%;
+        --popover-foreground: 0 0% 100%;
+        --primary: 152 60% 53%;
+        --primary-foreground: 0 0% 9%;
+        --secondary: 0 0% 100%;
+        --secondary-foreground: 0 0% 9%;
+        --muted: 0 0% 13%;
+        --muted-foreground: 0 0% 65%;
+        --accent: 0 0% 16%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 6 100% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 0 0% 20%;
+        --input: 0 0% 20%;
+        --ring: 152 60% 53%;
+        
+        --color-canvas: #1c1c1c;
+        --color-canvas-soft: #202020;
+        --color-hairline-cool: #2d2b2b;
+    }
+
+    * {
+        @apply border-border;
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-background font-sans text-foreground antialiased;
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile safe area padding */
+    .safe-area-bottom {
+        padding-bottom: max(var(--safe-area-inset-bottom), 16px);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-outline/40;
+    }
+
+    /* Map container */
+    .map-container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+    }
+
+    /* Glassmorphic overlay */
+    .glass {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(223, 223, 223, 0.6);
+    }
+
+    .dark .glass {
+        background: rgba(28, 28, 28, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Skeleton animation */
+    .skeleton {
+        background: linear-gradient(90deg, #ededed 25%, #dfdfdf 50%, #ededed 75%);
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+    }
+
+    /* Bottom sheet drag */
+    .bottom-sheet {
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Pulse animation for live markers */
+    @keyframes live-pulse {
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 0.8;
+        }
+        50% {
+            transform: scale(1.4);
+            opacity: 0;
+        }
+    }
+
+    .live-pulse::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        background: var(--color-primary);
+        animation: live-pulse 2s ease-in-out infinite;
+        z-index: -1;
+    }
+
+    /* FAB */
+    .fab {
+        @apply fixed bottom-[calc(var(--nav-height)+1rem)] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-fab;
+        transition:
+            transform 0.2s,
+            box-shadow 0.2s;
+    }
+    .fab:active {
+        transform: scale(0.95);
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
