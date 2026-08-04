@@ -1,18 +1,16 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useSession } from 'next-auth/react'
-import { useSocket } from '@/hooks/use-socket'
 import { useGeolocation } from '@/hooks/use-geolocation'
 import { useGroups } from '@/hooks/use-groups'
 import { useNotifications } from '@/hooks/use-notifications'
+import { useSocket } from '@/hooks/use-socket'
 import { useUserSettings } from '@/hooks/use-user-settings'
-import { useLocationStore } from '@/store/location.store'
 import { useGroupsStore } from '@/store/groups.store'
-import { redirect } from 'next/navigation'
+import { useSession } from 'next-auth/react'
+import { useEffect } from 'react'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-    const { data: session, status } = useSession()
+    const { status } = useSession()
     const { joinGroup } = useSocket()
     const { groups } = useGroupsStore()
 

@@ -1,32 +1,30 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
-import { MobileLayout } from '@/components/layout/mobile-layout'
-import { AppHeader } from '@/components/layout/app-header'
 import { InviteShare } from '@/components/groups/invite-share'
+import { AppHeader } from '@/components/layout/app-header'
+import { MobileLayout } from '@/components/layout/mobile-layout'
+import { MemberListSkeleton } from '@/components/shared/skeleton-loader'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { MemberListSkeleton } from '@/components/shared/skeleton-loader'
 import { useDeleteGroup } from '@/hooks/use-groups'
 import { useToast } from '@/hooks/use-toast'
-import { useSession } from 'next-auth/react'
+import { canRemoveGroupMember } from '@/lib/permissions'
+import { cn } from '@/lib/utils'
+import type { GroupWithDetails } from '@/types'
 import {
-    IconMapPin,
-    IconMap,
     IconCrown,
+    IconMap,
+    IconSettings,
     IconShield,
     IconTrash,
     IconUserMinus,
-    IconSettings,
-    IconPlus,
 } from '@tabler/icons-react'
-import Link from 'next/link'
-import { cn, formatRelativeTime } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import type { GroupWithDetails } from '@/types'
-import { canRemoveGroupMember } from '@/lib/permissions'
+import { useSession } from 'next-auth/react'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
 
 async function fetchGroup(id: string) {
     const res = await fetch(`/api/groups/${id}`)

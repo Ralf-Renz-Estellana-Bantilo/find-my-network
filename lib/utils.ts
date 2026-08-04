@@ -82,9 +82,11 @@ export function truncate(str: string, length: number): string {
     return str.slice(0, length) + '...'
 }
 
+// eslint-disable-next-line no-unused-vars
 export function debounce<T extends (...args: unknown[]) => unknown>(
     fn: T,
     delay: number
+    // eslint-disable-next-line no-unused-vars
 ): (...args: Parameters<T>) => void {
     let timeoutId: ReturnType<typeof setTimeout>
     return (...args: Parameters<T>) => {

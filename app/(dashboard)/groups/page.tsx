@@ -13,7 +13,6 @@ import { useGroups } from '@/hooks/use-groups'
 import { useGroupsStore } from '@/store/groups.store'
 import { IconUsers, IconPlus, IconSearch, IconQrcode } from '@tabler/icons-react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { canCreateGroup } from '@/lib/permissions'
 
 export default function GroupsPage() {

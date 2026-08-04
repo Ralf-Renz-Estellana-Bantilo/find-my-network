@@ -10,7 +10,6 @@ import { IconBell, IconBellOff } from '@tabler/icons-react'
 import { formatRelativeTime } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
-import { NotificationSkeleton } from '@/components/shared/skeleton-loader'
 
 const notificationIcons: Record<string, string> = {
     MEMBER_JOINED: '👤',
@@ -24,7 +23,7 @@ const notificationIcons: Record<string, string> = {
 }
 
 export default function NotificationsPage() {
-    const { notifications, markAllAsRead, clearNotifications } = useNotificationsStore()
+    const { notifications, markAllAsRead } = useNotificationsStore()
     const markRead = useMarkNotificationRead()
     const queryClient = useQueryClient()
 
@@ -67,7 +66,7 @@ export default function NotificationsPage() {
                         </div>
                         <h3 className="text-title-lg font-semibold">No notifications</h3>
                         <p className="px-6 text-center text-body-md text-muted-foreground">
-                            You're all caught up! Notifications will appear here.
+                            {`You're all caught up! Notifications will appear here.`}
                         </p>
                     </div>
                 ) : (

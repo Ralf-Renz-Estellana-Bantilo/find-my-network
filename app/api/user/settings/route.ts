@@ -13,6 +13,7 @@ const updateSettingsSchema = z.object({
     updateIntervalSeconds: z.number().min(3).max(60).optional(),
 })
 
+// eslint-disable-next-line no-unused-vars
 export async function GET(request: NextRequest) {
     try {
         const session = await auth()

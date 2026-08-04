@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
+// eslint-disable-next-line no-unused-vars
 export async function DELETE(request: NextRequest) {
     try {
         const session = await auth()

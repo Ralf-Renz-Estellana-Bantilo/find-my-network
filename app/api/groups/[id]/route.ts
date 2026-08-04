@@ -59,6 +59,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         return NextResponse.json({ success: true, data: group })
     } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('GET /api/groups/[id] error:', error)
         return NextResponse.json(
             { success: false, error: 'Internal server error' },
@@ -112,6 +113,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
         return NextResponse.json({ success: true, data: group })
     } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('PATCH /api/groups/[id] error:', error)
         return NextResponse.json(
             { success: false, error: 'Internal server error' },
@@ -144,6 +146,7 @@ export async function DELETE(
         await prisma.group.delete({ where: { id } })
         return NextResponse.json({ success: true, message: 'Group deleted' })
     } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('DELETE /api/groups/[id] error:', error)
         return NextResponse.json(
             { success: false, error: 'Internal server error' },

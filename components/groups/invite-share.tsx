@@ -13,7 +13,7 @@ interface InviteShareProps {
     onRegenerate?: () => void
 }
 
-export function InviteShare({ inviteCode, groupId, onRegenerate }: InviteShareProps) {
+export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
     const { toast } = useToast()
     const [copied, setCopied] = useState(false)
     const [codeCopied, setCodeCopied] = useState(false)

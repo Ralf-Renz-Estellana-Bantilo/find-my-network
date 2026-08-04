@@ -46,6 +46,7 @@ const steps = [
 export default function OnboardingPage() {
     const router = useRouter()
     const [currentStep, setCurrentStep] = useState(0)
+    // eslint-disable-next-line no-unused-vars
     const [granted, setGranted] = useState<Record<string, boolean>>({})
 
     const step = steps[currentStep]
@@ -54,7 +55,7 @@ export default function OnboardingPage() {
     const handlePermission = async () => {
         if (step.permission === 'geolocation') {
             try {
-                const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
+                await new Promise<GeolocationPosition>((resolve, reject) =>
                     navigator.geolocation.getCurrentPosition(resolve, reject)
                 )
                 setGranted((prev) => ({ ...prev, geolocation: true }))

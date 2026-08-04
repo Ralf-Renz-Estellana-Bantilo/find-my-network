@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        const { groupIds, ...locationData } = parsed.data
+        // eslint-disable-next-line no-unused-vars
+        const { groupIds: _, ...locationData } = parsed.data
 
         const location = await prisma.locationHistory.create({
             data: { userId: session.user.id, ...locationData },

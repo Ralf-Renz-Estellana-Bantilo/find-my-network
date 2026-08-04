@@ -101,6 +101,7 @@ export default function HomePage() {
                             icon={IconUsers}
                             title="No groups yet"
                             description="Create a group to start sharing locations with friends and family."
+                            // eslint-disable-next-line no-empty-function
                             action={{ label: 'Create Group', onClick: () => {} }}
                             className="py-8"
                         />

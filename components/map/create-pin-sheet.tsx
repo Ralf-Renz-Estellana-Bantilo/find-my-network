@@ -20,6 +20,7 @@ interface CreatePinSheetProps {
     pending: PendingPin | null
     groupId?: string | null
     onClose: () => void
+    // eslint-disable-next-line no-unused-vars
     onCreated: (pin: LocationPinWithUser) => void
 }
 

@@ -45,14 +45,6 @@ export default function ConfigurationPage() {
         }
     }, [status, session?.user?.userType, router, toast])
 
-    if (status !== 'authenticated' || !canAccessConfiguration(session?.user?.userType)) {
-        return (
-            <MobileLayout>
-                <AppHeader title="Configuration" showBack backHref="/" />
-            </MobileLayout>
-        )
-    }
-
     const updateSettingsMutation = useMutation({
         mutationFn: async (updates: Record<string, unknown>) => {
             const res = await fetch('/api/user/settings', {
@@ -66,6 +58,14 @@ export default function ConfigurationPage() {
             if (data.data) updateSettings(data.data)
         },
     })
+
+    if (status !== 'authenticated' || !canAccessConfiguration(session?.user?.userType)) {
+        return (
+            <MobileLayout>
+                <AppHeader title="Configuration" showBack backHref="/" />
+            </MobileLayout>
+        )
+    }
 
     const handleToggle = (key: string, value: boolean) => {
         updateSettingsMutation.mutate({ [key]: value })

@@ -10,6 +10,7 @@ const createGroupSchema = z.object({
     privacy: z.enum(['PRIVATE', 'INVITE_ONLY']).default('INVITE_ONLY'),
 })
 
+// eslint-disable-next-line no-unused-vars
 export async function GET(request: NextRequest) {
     try {
         const session = await auth()
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: groups })
     } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('GET /api/groups error:', error)
         return NextResponse.json(
             { success: false, error: 'Internal server error' },
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: group }, { status: 201 })
     } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('POST /api/groups error:', error)
         return NextResponse.json(
             { success: false, error: 'Internal server error' },

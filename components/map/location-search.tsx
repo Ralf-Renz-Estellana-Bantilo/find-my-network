@@ -6,6 +6,7 @@ import { IconSearch, IconX } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 
 interface LocationSearchProps {
+    // eslint-disable-next-line no-unused-vars
     onPlaceSelected: (place: {
         latitude: number
         longitude: number

@@ -1,13 +1,12 @@
 'use client'
 
+import { UserAvatar } from '@/components/shared/user-avatar'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import type { GroupWithDetails } from '@/types'
+import { IconLock, IconUsers, IconWorld } from '@tabler/icons-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { IconUsers, IconLock, IconWorld } from '@tabler/icons-react'
-import { Button } from '@/components/ui/button'
-import { UserAvatar } from '@/components/shared/user-avatar'
-import { Badge } from '@/components/ui/badge'
-import { cn, formatRelativeTime } from '@/lib/utils'
-import type { GroupWithDetails } from '@/types'
 
 interface GroupCardProps {
     group: GroupWithDetails

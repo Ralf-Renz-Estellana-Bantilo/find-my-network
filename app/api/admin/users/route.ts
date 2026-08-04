@@ -9,6 +9,7 @@ const patchSchema = z.object({
     userTypeCode: z.enum(['normal', 'admin', 'super']),
 })
 
+// eslint-disable-next-line no-unused-vars
 export async function GET(request: NextRequest) {
     try {
         const session = await auth()
