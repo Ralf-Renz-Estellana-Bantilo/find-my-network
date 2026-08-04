@@ -1,14 +1,30 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
-import { IconBell, IconSettings } from '@tabler/icons-react'
+import { useSession, signOut } from 'next-auth/react'
+import {
+    IconBell,
+    IconUser,
+    IconUsersGroup,
+    IconSettings,
+    IconAdjustments,
+    IconLogout,
+} from '@tabler/icons-react'
 import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu'
 import { useNotificationsStore } from '@/store/notifications.store'
 import { getInitials } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
+import { canAccessConfiguration } from '@/lib/permissions'
 
 interface AppHeaderProps {
     title?: string
@@ -86,17 +102,77 @@ export function AppHeader({
                         )}
                     </Button>
                 </Link>
-                <Link href="/profile">
-                    <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-primary/20">
-                        <AvatarImage
-                            src={session?.user?.image || ''}
-                            alt={session?.user?.name || ''}
-                        />
-                        <AvatarFallback className="bg-primary text-xs font-bold text-white">
-                            {getInitials(session?.user?.name)}
-                        </AvatarFallback>
-                    </Avatar>
-                </Link>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label="Open account menu"
+                            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        >
+                            <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-primary/20">
+                                <AvatarImage
+                                    src={session?.user?.image || ''}
+                                    alt={session?.user?.name || ''}
+                                />
+                                <AvatarFallback className="bg-primary text-xs font-bold text-white">
+                                    {getInitials(session?.user?.name)}
+                                </AvatarFallback>
+                            </Avatar>
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" sideOffset={8}>
+                        <DropdownMenuLabel className="flex flex-col">
+                            <span className="truncate text-label-lg font-semibold text-foreground">
+                                {session?.user?.name || 'Signed in'}
+                            </span>
+                            {session?.user?.email && (
+                                <span className="truncate text-label-md font-normal text-muted-foreground">
+                                    {session.user.email}
+                                </span>
+                            )}
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/profile">
+                                <IconUser className="h-4 w-4" />
+                                Profile
+                            </Link>
+                        </DropdownMenuItem>
+                        {canAccessConfiguration(session?.user?.userType) && (
+                            <>
+                                <DropdownMenuItem asChild>
+                                    <Link href="/users">
+                                        <IconUsersGroup className="h-4 w-4" />
+                                        User Manager
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <Link href="/configuration">
+                                        <IconAdjustments className="h-4 w-4" />
+                                        Configuration
+                                    </Link>
+                                </DropdownMenuItem>
+                            </>
+                        )}
+                        <DropdownMenuItem asChild>
+                            <Link href="/settings">
+                                <IconSettings className="h-4 w-4" />
+                                Settings
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            destructive
+                            onSelect={(e) => {
+                                e.preventDefault()
+                                signOut({ callbackUrl: '/login' })
+                            }}
+                        >
+                            <IconLogout className="h-4 w-4 stroke-tertiary" />
+                            <span className="text-label-lg text-tertiary">Sign Out</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </header>
     )

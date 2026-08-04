@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
+import { canSendInvitations } from '@/lib/permissions'
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -41,6 +42,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const session = await auth()
         if (!session?.user?.id) {
             return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (!canSendInvitations(session.user.userType)) {
+            return NextResponse.json(
+                { success: false, error: 'Your account type cannot send invitations' },
+                { status: 403 }
+            )
         }
 
         const { id } = await params

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
+import { canRemoveGroupMember } from '@/lib/permissions'
 
 const updateMemberSchema = z.object({
     userId: z.string(),
@@ -109,6 +110,14 @@ export async function DELETE(
         if (!isSelf && !isOwner && !isModerator) {
             return NextResponse.json(
                 { success: false, error: 'Insufficient permissions' },
+                { status: 403 }
+            )
+        }
+
+        // Normal-typed users can only remove themselves, never other members.
+        if (!isSelf && !canRemoveGroupMember(session.user.userType)) {
+            return NextResponse.json(
+                { success: false, error: 'Your account type cannot remove other members' },
                 { status: 403 }
             )
         }

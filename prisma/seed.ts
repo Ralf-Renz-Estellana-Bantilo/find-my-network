@@ -11,14 +11,46 @@ const prisma = new PrismaClient()
 async function main() {
     console.log('Seeding database...')
 
+    // User types (Normal / Admin / Super). Idempotent — safe to re-run.
+    await prisma.userType.upsert({
+        where: { code: 'normal' },
+        update: { name: 'Normal', description: 'Standard user' },
+        create: { code: 'normal', name: 'Normal', description: 'Standard user' },
+    })
+    await prisma.userType.upsert({
+        where: { code: 'admin' },
+        update: { name: 'Admin', description: 'Can create groups and send invitations' },
+        create: {
+            code: 'admin',
+            name: 'Admin',
+            description: 'Can create groups and send invitations',
+        },
+    })
+    await prisma.userType.upsert({
+        where: { code: 'super' },
+        update: { name: 'Super', description: 'Full access to all functionality' },
+        create: {
+            code: 'super',
+            name: 'Super',
+            description: 'Full access to all functionality',
+        },
+    })
+
+    // Backfill any existing users that predate the userType column.
+    await prisma.user.updateMany({
+        where: { userTypeCode: null },
+        data: { userTypeCode: 'normal' },
+    })
+
     // Create demo users
     const alex = await prisma.user.upsert({
         where: { email: 'alex@demo.com' },
-        update: {},
+        update: { userTypeCode: 'super' },
         create: {
             name: 'Alex Johnson',
             email: 'alex@demo.com',
             image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=alex',
+            userTypeCode: 'super',
             settings: {
                 create: {
                     theme: 'system',
@@ -31,11 +63,12 @@ async function main() {
 
     const sarah = await prisma.user.upsert({
         where: { email: 'sarah@demo.com' },
-        update: {},
+        update: { userTypeCode: 'admin' },
         create: {
             name: 'Sarah Martinez',
             email: 'sarah@demo.com',
             image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sarah',
+            userTypeCode: 'admin',
             settings: {
                 create: { theme: 'light', locationSharing: true, notificationsEnabled: true },
             },
@@ -44,11 +77,12 @@ async function main() {
 
     const marcus = await prisma.user.upsert({
         where: { email: 'marcus@demo.com' },
-        update: {},
+        update: { userTypeCode: 'normal' },
         create: {
             name: 'Marcus Chen',
             email: 'marcus@demo.com',
             image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=marcus',
+            userTypeCode: 'normal',
             settings: {
                 create: { theme: 'dark', locationSharing: true, notificationsEnabled: false },
             },
@@ -57,11 +91,12 @@ async function main() {
 
     const lily = await prisma.user.upsert({
         where: { email: 'lily@demo.com' },
-        update: {},
+        update: { userTypeCode: 'normal' },
         create: {
             name: 'Lily Wang',
             email: 'lily@demo.com',
             image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=lily',
+            userTypeCode: 'normal',
             settings: {
                 create: { theme: 'system', locationSharing: true, notificationsEnabled: true },
             },

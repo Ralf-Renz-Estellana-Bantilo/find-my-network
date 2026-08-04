@@ -26,6 +26,7 @@ import Link from 'next/link'
 import { cn, formatRelativeTime } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import type { GroupWithDetails } from '@/types'
+import { canRemoveGroupMember } from '@/lib/permissions'
 
 async function fetchGroup(id: string) {
     const res = await fetch(`/api/groups/${id}`)
@@ -61,6 +62,7 @@ export default function GroupDetailPage() {
     })
 
     const isOwner = group?.ownerId === session?.user?.id
+    const mayRemoveMembers = canRemoveGroupMember(session?.user?.userType)
 
     const handleDelete = async () => {
         if (!confirm('Are you sure you want to delete this group? This cannot be undone.')) return
@@ -239,16 +241,18 @@ export default function GroupDetailPage() {
                                     <span className="text-label-md text-muted-foreground">
                                         Active
                                     </span>
-                                    {isOwner && member.userId !== session?.user?.id && (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
-                                            onClick={() => handleRemoveMember(member.userId)}
-                                        >
-                                            <IconUserMinus className="h-4 w-4" />
-                                        </Button>
-                                    )}
+                                    {isOwner &&
+                                        mayRemoveMembers &&
+                                        member.userId !== session?.user?.id && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
+                                                onClick={() => handleRemoveMember(member.userId)}
+                                            >
+                                                <IconUserMinus className="h-4 w-4" />
+                                            </Button>
+                                        )}
                                 </div>
                             </motion.div>
                         ))}

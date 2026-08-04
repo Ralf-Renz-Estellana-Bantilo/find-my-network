@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
+import { canCreateGroup } from '@/lib/permissions'
 
 const createGroupSchema = z.object({
     name: z.string().min(2).max(50),
@@ -48,6 +49,13 @@ export async function POST(request: NextRequest) {
         const session = await auth()
         if (!session?.user?.id) {
             return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (!canCreateGroup(session.user.userType)) {
+            return NextResponse.json(
+                { success: false, error: 'Your account type cannot create groups' },
+                { status: 403 }
+            )
         }
 
         const body = await request.json()

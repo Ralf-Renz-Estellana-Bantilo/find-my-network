@@ -21,7 +21,6 @@ import {
     IconShield,
     IconLogout,
     IconChevronRight,
-    IconUser,
     IconBattery1,
     IconBolt,
 } from '@tabler/icons-react'

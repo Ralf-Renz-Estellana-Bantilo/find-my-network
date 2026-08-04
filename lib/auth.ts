@@ -22,10 +22,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ],
     session: { strategy: 'jwt' },
     callbacks: {
-        async jwt({ token, user, account }) {
+        async jwt({ token, user, trigger }) {
             if (user) {
                 token.id = user.id
                 token.googleId = (user as { googleId?: string }).googleId
+            }
+            if (token.id && (!token.userType || trigger === 'update')) {
+                const record = await prisma.user.findUnique({
+                    where: { id: token.id as string },
+                    select: { userTypeCode: true },
+                })
+                token.userType = record?.userTypeCode ?? 'normal'
             }
             return token
         },
@@ -33,6 +40,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             if (session.user && token) {
                 session.user.id = token.id as string
                 ;(session.user as { googleId?: string }).googleId = token.googleId as string
+                session.user.userType = (token.userType as string | undefined) ?? 'normal'
             }
             return session
         },
@@ -43,7 +51,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     events: {
         async createUser({ user }) {
-            // Create default settings for new users
+            // Default new users to the normal user type and create their settings row.
+            await prisma.user.update({
+                where: { id: user.id! },
+                data: { userTypeCode: 'normal' },
+            })
             await prisma.userSettings.create({
                 data: {
                     userId: user.id!,

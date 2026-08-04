@@ -48,6 +48,7 @@ model User {
   emailVerified DateTime?
   image         String?
   googleId      String?   @unique
+  userTypeCode  String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -60,6 +61,16 @@ model User {
   notifications    Notification[]
   settings         UserSettings?
   sentInvitations  Invitation[]       @relation("InvitationSender")
+  userType         UserType?          @relation(fields: [userTypeCode], references: [code])
+}
+
+model UserType {
+  code        String   @id
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+
+  users User[]
 }
 
 model UserSettings {

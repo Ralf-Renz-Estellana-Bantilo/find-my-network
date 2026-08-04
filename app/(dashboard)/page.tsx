@@ -17,6 +17,7 @@ import { motion } from 'framer-motion'
 import type { ActivityItem } from '@/types'
 import { useNotificationsStore } from '@/store/notifications.store'
 import { useMemo } from 'react'
+import { canCreateGroup } from '@/lib/permissions'
 
 export default function HomePage() {
     const { data: session } = useSession()
@@ -134,9 +135,11 @@ export default function HomePage() {
             </div>
 
             {/* FAB */}
-            <Link href="/groups/create" className="fab">
-                <IconPlus className="h-6 w-6" />
-            </Link>
+            {canCreateGroup(session?.user?.userType) && (
+                <Link href="/groups/create" className="fab">
+                    <IconPlus className="h-6 w-6" />
+                </Link>
+            )}
         </MobileLayout>
     )
 }

@@ -3,7 +3,9 @@
 import { motion } from 'framer-motion'
 import { IconUserPlus, IconUsers, IconMapPin, IconShare2 } from '@tabler/icons-react'
 import Link from 'next/link'
+import { useSession } from 'next-auth/react'
 import { cn } from '@/lib/utils'
+import { canCreateGroup } from '@/lib/permissions'
 
 const actions = [
     {
@@ -12,6 +14,7 @@ const actions = [
         href: '/groups/create',
         bg: 'bg-primary/10',
         color: 'text-primary',
+        requiresCreateGroup: true,
     },
     {
         label: 'Join\nGroup',
@@ -37,9 +40,12 @@ const actions = [
 ]
 
 export function QuickActions() {
+    const { data: session } = useSession()
+    const mayCreateGroup = canCreateGroup(session?.user?.userType)
+    const visible = actions.filter((a) => !a.requiresCreateGroup || mayCreateGroup)
     return (
         <div className="grid grid-cols-2 gap-3">
-            {actions.map((action, i) => (
+            {visible.map((action, i) => (
                 <motion.div
                     key={action.label}
                     initial={{ opacity: 0, scale: 0.95 }}

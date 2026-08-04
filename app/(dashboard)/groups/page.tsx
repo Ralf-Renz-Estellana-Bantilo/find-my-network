@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { MobileLayout } from '@/components/layout/mobile-layout'
 import { AppHeader } from '@/components/layout/app-header'
 import { GroupCard } from '@/components/groups/group-card'
@@ -13,11 +14,14 @@ import { useGroupsStore } from '@/store/groups.store'
 import { IconUsers, IconPlus, IconSearch, IconQrcode } from '@tabler/icons-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { canCreateGroup } from '@/lib/permissions'
 
 export default function GroupsPage() {
+    const { data: session } = useSession()
     const { isLoading } = useGroups()
     const { groups } = useGroupsStore()
     const [search, setSearch] = useState('')
+    const mayCreateGroup = canCreateGroup(session?.user?.userType)
 
     const filtered = groups.filter((g) => g.name.toLowerCase().includes(search.toLowerCase()))
 
@@ -38,19 +42,23 @@ export default function GroupsPage() {
                 </div>
 
                 {/* Action buttons */}
-                <div className="grid grid-cols-2 gap-2">
+                <div
+                    className={mayCreateGroup ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}
+                >
                     <Button asChild variant="outline" className="gap-2">
                         <Link href="/groups/join">
                             <IconQrcode className="h-4 w-4" />
                             Join Group
                         </Link>
                     </Button>
-                    <Button asChild className="gap-2">
-                        <Link href="/groups/create">
-                            <IconPlus className="h-4 w-4" />
-                            Create Group
-                        </Link>
-                    </Button>
+                    {mayCreateGroup && (
+                        <Button asChild className="gap-2">
+                            <Link href="/groups/create">
+                                <IconPlus className="h-4 w-4" />
+                                Create Group
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 {/* Groups list */}
@@ -79,9 +87,11 @@ export default function GroupsPage() {
                 )}
             </div>
 
-            <Link href="/groups/create" className="fab">
-                <IconPlus className="h-6 w-6" />
-            </Link>
+            {mayCreateGroup && (
+                <Link href="/groups/create" className="fab">
+                    <IconPlus className="h-6 w-6" />
+                </Link>
+            )}
         </MobileLayout>
     )
 }
