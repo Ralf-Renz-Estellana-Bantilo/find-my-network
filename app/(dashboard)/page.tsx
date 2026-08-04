@@ -26,6 +26,13 @@ export default function HomePage() {
 
     const firstName = session?.user?.name?.split(' ')[0] || 'there'
 
+    const greeting = useMemo(() => {
+        const hour = new Date().getHours()
+        if (hour < 12) return 'Good Morning'
+        if (hour < 18) return 'Good Afternoon'
+        return 'Good Evening'
+    }, [])
+
     const activities: ActivityItem[] = useMemo(
         () =>
             notifications.slice(0, 6).map((n) => ({
@@ -56,7 +63,9 @@ export default function HomePage() {
 
             <div className="px-5 pb-2 pt-4">
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-                    <h1 className="text-headline-md font-bold">Good Morning, {firstName}</h1>
+                    <h1 className="text-headline-md font-bold">
+                        {greeting}, {firstName}
+                    </h1>
                     <p className="mt-0.5 text-body-md text-muted-foreground">
                         {groups.length > 0
                             ? 'Your network is active and everyone is safe.'

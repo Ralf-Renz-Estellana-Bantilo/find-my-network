@@ -1,41 +1,55 @@
 'use client'
 
-import { useState, useCallback, useEffect, useMemo } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { GoogleMap, useJsApiLoader, Marker, InfoWindow, TrafficLayer } from '@react-google-maps/api'
 import { MobileLayout } from '@/components/layout/mobile-layout'
+import { CreatePinSheet, type PendingPin } from '@/components/map/create-pin-sheet'
+import { LocationSearch } from '@/components/map/location-search'
+import { PinInfoSheet } from '@/components/map/pin-info-sheet'
+import { UserMapMarker } from '@/components/map/user-marker'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { useLocationSharing } from '@/hooks/use-location-sharing'
+import { useToast } from '@/hooks/use-toast'
+import {
+    calculateDistance,
+    cn,
+    formatBattery,
+    formatDistance,
+    formatRelativeTime,
+    formatSpeed,
+    getPinTagOption,
+} from '@/lib/utils'
+import { useGroupsStore } from '@/store/groups.store'
 import { useLocationStore } from '@/store/location.store'
 import { useMapStore } from '@/store/map.store'
-import { useGroupsStore } from '@/store/groups.store'
-import { useLocationSharing } from '@/hooks/use-location-sharing'
-import { useSession } from 'next-auth/react'
+import { usePinsStore } from '@/store/pins.store'
+import type { LiveLocation, LocationPinWithUser } from '@/types'
 import {
-    IconCurrentLocation,
-    IconStack2,
-    IconNavigation,
-    IconMapPin,
-    IconX,
+    DirectionsRenderer,
+    GoogleMap,
+    Marker,
+    TrafficLayer,
+    useJsApiLoader,
+} from '@react-google-maps/api'
+import {
     IconBattery,
-    IconGauge,
-    IconAntennaBars5,
-    IconClock,
-    IconChevronUp,
     IconBroadcast,
+    IconCar,
+    IconChevronUp,
+    IconClock,
+    IconCurrentLocation,
     IconEyeOff,
+    IconGauge,
+    IconMapPin,
+    IconMapPinPlus,
+    IconNavigation,
+    IconStack2,
+    IconWalk,
+    IconX,
 } from '@tabler/icons-react'
-import {
-    cn,
-    formatDistance,
-    formatSpeed,
-    formatBattery,
-    formatRelativeTime,
-    calculateDistance,
-} from '@/lib/utils'
-import { motion, AnimatePresence, useDragControls } from 'framer-motion'
-import type { LiveLocation } from '@/types'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useSession } from 'next-auth/react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 const LIBRARIES: ('places' | 'geometry')[] = ['places', 'geometry']
 
@@ -59,6 +73,7 @@ const darkMapStyles = [
 
 export default function MapPage() {
     const { data: session } = useSession()
+    const { toast } = useToast()
     const router = useRouter()
     const searchParams = useSearchParams()
     const groupId = searchParams.get('groupId')
@@ -73,7 +88,6 @@ export default function MapPage() {
         selectedMemberId,
         setCenter,
         setZoom,
-        setMapType,
         toggleTraffic,
         setSelectedMember,
         isFollowingMe,
@@ -81,6 +95,7 @@ export default function MapPage() {
     } = useMapStore()
     const { groups } = useGroupsStore()
     const { isSharing, setSharing } = useLocationSharing()
+    const { pins, setPins, addPin, removePin, selectedPinId, setSelectedPin } = usePinsStore()
     const [map, setMap] = useState<google.maps.Map | null>(null)
     const [sheetOpen, setSheetOpen] = useState(false)
     const [isDark, setIsDark] = useState(false)
@@ -88,6 +103,11 @@ export default function MapPage() {
     const [groupRoster, setGroupRoster] = useState<
         Array<{ userId: string; userName: string | null; userImage: string | null }>
     >([])
+    const [pendingPin, setPendingPin] = useState<PendingPin | null>(null)
+    const [routePinId, setRoutePinId] = useState<string | null>(null)
+    const [directions, setDirections] = useState<google.maps.DirectionsResult | null>(null)
+    const [isRouteLoading, setIsRouteLoading] = useState(false)
+    const [travelMode, setTravelMode] = useState<'DRIVING' | 'WALKING'>('DRIVING')
 
     const { isLoaded } = useJsApiLoader({
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
@@ -187,9 +207,169 @@ export default function MapPage() {
         }
     }, [groupId, session?.user?.id, updateMemberLocation])
 
+    // Fetch pins only when viewing a group; pins are group-scoped.
+    useEffect(() => {
+        if (!groupId) {
+            setPins([])
+            return
+        }
+        let cancelled = false
+        const load = async () => {
+            try {
+                const res = await fetch(`/api/pins?groupId=${groupId}`)
+                const json = await res.json()
+                if (!cancelled && json.success) setPins(json.data)
+            } catch {
+                // ignore
+            }
+        }
+        load()
+        return () => {
+            cancelled = true
+        }
+    }, [groupId, setPins])
+
+    // Compute driving directions whenever a route target is set
+    useEffect(() => {
+        if (!routePinId || !myLocation) {
+            setDirections(null)
+            setIsRouteLoading(false)
+            return
+        }
+        const targetPin = pins.find((p) => p.id === routePinId)
+        if (!targetPin) {
+            setDirections(null)
+            setIsRouteLoading(false)
+            return
+        }
+        if (!window.google?.maps?.DirectionsService) return
+        let cancelled = false
+        setIsRouteLoading(true)
+        const service = new window.google.maps.DirectionsService()
+        service.route(
+            {
+                origin: { lat: myLocation.latitude, lng: myLocation.longitude },
+                destination: { lat: targetPin.latitude, lng: targetPin.longitude },
+                travelMode:
+                    travelMode === 'WALKING'
+                        ? window.google.maps.TravelMode.WALKING
+                        : window.google.maps.TravelMode.DRIVING,
+            },
+            (result, status) => {
+                if (cancelled) return
+                setIsRouteLoading(false)
+                if (status === 'OK' && result) {
+                    setDirections(result)
+                } else {
+                    setDirections(null)
+                    toast({
+                        title: 'Could not get directions',
+                        description: 'Try again or check your location.',
+                        variant: 'destructive',
+                    })
+                }
+            }
+        )
+        return () => {
+            cancelled = true
+        }
+    }, [routePinId, myLocation, pins, travelMode, toast])
+
+    const handleShowRoute = useCallback(
+        (targetPin: LocationPinWithUser) => {
+            if (!myLocation) {
+                toast({
+                    title: 'Location not available',
+                    description: 'Enable location sharing to see the route from where you are.',
+                    variant: 'destructive',
+                })
+                return
+            }
+            setRoutePinId(targetPin.id)
+            setFollowingMe(false)
+        },
+        [myLocation, toast, setFollowingMe]
+    )
+
+    const handleClearRoute = useCallback(() => {
+        setRoutePinId(null)
+        setDirections(null)
+    }, [])
+
+    const reverseGeocode = useCallback((lat: number, lng: number): Promise<string | undefined> => {
+        if (!window.google?.maps?.Geocoder) return Promise.resolve(undefined)
+        const geocoder = new window.google.maps.Geocoder()
+        return new Promise((resolve) => {
+            geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                if (status === 'OK' && results?.[0]) {
+                    resolve(results[0].formatted_address)
+                } else {
+                    resolve(undefined)
+                }
+            })
+        })
+    }, [])
+
     const handleMapLoad = useCallback((mapInstance: google.maps.Map) => {
         setMap(mapInstance)
     }, [])
+
+    const notifyPinNeedsGroup = useCallback(() => {
+        toast({
+            title: 'Select a group first',
+            description:
+                'Pins are shared with a group. Pick one from the top bar to pin locations.',
+        })
+    }, [toast])
+
+    const handleMapClick = useCallback(
+        async (e: google.maps.MapMouseEvent) => {
+            if (!e.latLng) return
+            if (!groupId) return
+            const lat = e.latLng.lat()
+            const lng = e.latLng.lng()
+            const address = await reverseGeocode(lat, lng)
+            setPendingPin({ latitude: lat, longitude: lng, address })
+            setFollowingMe(false)
+        },
+        [groupId, reverseGeocode, setFollowingMe]
+    )
+
+    const handlePlaceSelected = useCallback(
+        (place: { latitude: number; longitude: number; address: string; name: string }) => {
+            if (map) {
+                map.panTo({ lat: place.latitude, lng: place.longitude })
+                map.setZoom(16)
+            }
+            setFollowingMe(false)
+            if (!groupId) {
+                notifyPinNeedsGroup()
+                return
+            }
+            setPendingPin({
+                latitude: place.latitude,
+                longitude: place.longitude,
+                address: place.address,
+                suggestedName: place.name,
+            })
+        },
+        [map, groupId, notifyPinNeedsGroup, setFollowingMe]
+    )
+
+    const handleDropHereClick = useCallback(async () => {
+        if (!map) return
+        if (!groupId) {
+            notifyPinNeedsGroup()
+            return
+        }
+        const c = map.getCenter()
+        if (!c) return
+        const lat = c.lat()
+        const lng = c.lng()
+        const address = await reverseGeocode(lat, lng)
+        setPendingPin({ latitude: lat, longitude: lng, address })
+        setFollowingMe(false)
+    }, [map, groupId, notifyPinNeedsGroup, reverseGeocode, setFollowingMe])
 
     // Deep-link: /map?action=share auto-enables sharing (from home quick action)
     useEffect(() => {
@@ -227,11 +407,11 @@ export default function MapPage() {
     )
 
     const selectedMember = selectedMemberId ? memberLocations.get(selectedMemberId) : null
+    const selectedPin = selectedPinId ? pins.find((p) => p.id === selectedPinId) || null : null
     const visibleMembers = useMemo(() => {
-        const all = Array.from(memberLocations.values())
-        if (!groupMemberIds) return all
-        return all.filter((m) => groupMemberIds.has(m.userId))
-    }, [memberLocations, groupMemberIds])
+        if (!groupId || !groupMemberIds) return []
+        return Array.from(memberLocations.values()).filter((m) => groupMemberIds.has(m.userId))
+    }, [groupId, memberLocations, groupMemberIds])
 
     // Full roster for the list — includes members without location data
     const displayMembers = useMemo(() => {
@@ -288,14 +468,15 @@ export default function MapPage() {
 
     return (
         <MobileLayout>
-            <div className="relative h-[calc(100vh-57px)] overflow-hidden">
+            <div className="relative h-[calc(100dvh-64px-env(safe-area-inset-bottom,12px))] overflow-hidden">
                 {/* Map */}
                 <GoogleMap
-                    mapContainerClassName="w-full h-[calc(100%-49px)]"
+                    mapContainerClassName="w-full h-[calc(100%-62px)]"
                     center={center}
                     zoom={zoom}
                     onLoad={handleMapLoad}
                     onDragStart={handleMapDrag}
+                    onClick={handleMapClick}
                     onZoomChanged={() => map && setZoom(map.getZoom() || 14)}
                     options={{
                         mapTypeId: mapType,
@@ -308,49 +489,95 @@ export default function MapPage() {
                 >
                     {showTraffic && <TrafficLayer />}
 
-                    {/* My location marker */}
-                    {myLocation && (
-                        <Marker
-                            position={{ lat: myLocation.latitude, lng: myLocation.longitude }}
-                            icon={{
-                                url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="56" viewBox="0 0 48 56">
-                    <circle cx="24" cy="24" r="20" fill="${isSharing ? '#3ecf8e' : '#727785'}" stroke="white" stroke-width="3"/>
-                    <circle cx="24" cy="24" r="6" fill="${isSharing ? '#171717' : 'white'}"/>
-                    <path d="M24 44 L24 52" stroke="${isSharing ? '#3ecf8e' : '#727785'}" stroke-width="2"/>
-                    ${isSharing ? '<circle cx="24" cy="24" r="28" fill="#3ecf8e" fill-opacity="0.18"/>' : ''}
-                    </svg>
-                `)}`,
-                                scaledSize: new google.maps.Size(48, 56),
-                                anchor: new google.maps.Point(24, 52),
+                    {/* Route from my location to a pinned location */}
+                    {directions && (
+                        <DirectionsRenderer
+                            directions={directions}
+                            options={{
+                                suppressMarkers: true,
+                                polylineOptions: {
+                                    strokeColor: '#3ecf8e',
+                                    strokeWeight: 5,
+                                    strokeOpacity: 0.9,
+                                },
                             }}
+                        />
+                    )}
+
+                    {/* My location marker (account picture) */}
+                    {myLocation && (
+                        <UserMapMarker
+                            position={{ lat: myLocation.latitude, lng: myLocation.longitude }}
+                            name={session?.user?.name || 'Me'}
+                            image={session?.user?.image}
+                            isOnline={isSharing}
+                            size="lg"
                             zIndex={100}
                         />
                     )}
 
-                    {/* Member markers */}
-                    {visibleMembers.map((member) => (
+                    {/* Pin markers */}
+                    {pins.map((p) => {
+                        const opt = getPinTagOption(p.category)
+                        return (
+                            <Marker
+                                key={p.id}
+                                position={{ lat: p.latitude, lng: p.longitude }}
+                                onClick={() => {
+                                    setSelectedPin(p.id)
+                                    setSelectedMember(null)
+                                    setSheetOpen(false)
+                                    setPendingPin(null)
+                                    if (map) {
+                                        map.panTo({ lat: p.latitude, lng: p.longitude })
+                                    }
+                                }}
+                                icon={{
+                                    url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="52" viewBox="0 0 40 52">
+                                            <path d="M20 2 C10 2 3 10 3 20 C3 32 20 50 20 50 C20 50 37 32 37 20 C37 10 30 2 20 2 Z" fill="${opt.color}" stroke="white" stroke-width="2.5"/>
+                                            <circle cx="20" cy="20" r="8" fill="white"/>
+                                        </svg>
+                                    `)}`,
+                                    scaledSize: new google.maps.Size(40, 52),
+                                    anchor: new google.maps.Point(20, 50),
+                                }}
+                                zIndex={40}
+                            />
+                        )
+                    })}
+
+                    {/* Pending pin (before saving) */}
+                    {pendingPin && (
                         <Marker
-                            key={member.userId}
-                            position={{ lat: member.latitude, lng: member.longitude }}
-                            onClick={() => focusMember(member)}
+                            position={{
+                                lat: pendingPin.latitude,
+                                lng: pendingPin.longitude,
+                            }}
                             icon={{
                                 url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
-                    <svg xmlns="http://www.w3.org/2000/svg" width="44" height="52" viewBox="0 0 44 52">
-                    <circle cx="22" cy="22" r="19" fill="${member.isOnline ? '#3ecf8e' : '#727785'}" stroke="white" stroke-width="2.5"/>
-                    <text x="22" y="27" text-anchor="middle" font-size="16" font-weight="600" fill="${member.isOnline ? '#171717' : 'white'}">${member.userName?.[0]?.toUpperCase() || '?'}</text>
-                    <path d="M22 41 L22 50" stroke="${member.isOnline ? '#3ecf8e' : '#727785'}" stroke-width="2"/>
-                    </svg>
-                `)}`,
-                                scaledSize: new google.maps.Size(44, 52),
-                                anchor: new google.maps.Point(22, 50),
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="52" viewBox="0 0 40 52">
+                                        <path d="M20 2 C10 2 3 10 3 20 C3 32 20 50 20 50 C20 50 37 32 37 20 C37 10 30 2 20 2 Z" fill="#0058bd" stroke="white" stroke-width="2.5" stroke-dasharray="3 3"/>
+                                        <circle cx="20" cy="20" r="6" fill="white"/>
+                                    </svg>
+                                `)}`,
+                                scaledSize: new google.maps.Size(40, 52),
+                                anchor: new google.maps.Point(20, 50),
                             }}
-                            label={{
-                                text: member.userName || '',
-                                color: '#1b1b1c',
-                                fontSize: '11px',
-                                fontWeight: '600',
-                            }}
+                            zIndex={60}
+                        />
+                    )}
+
+                    {/* Member markers (account pictures) */}
+                    {visibleMembers.map((member) => (
+                        <UserMapMarker
+                            key={member.userId}
+                            position={{ lat: member.latitude, lng: member.longitude }}
+                            name={member.userName}
+                            image={member.userImage}
+                            isOnline={member.isOnline}
+                            onClick={() => focusMember(member)}
+                            showLabel
                             zIndex={50}
                         />
                     ))}
@@ -399,11 +626,90 @@ export default function MapPage() {
                     >
                         <IconStack2 className="h-5 w-5" />
                     </button>
+                    {groupId && (
+                        <button
+                            onClick={handleDropHereClick}
+                            title="Drop a pin at map center"
+                            className="glass flex h-11 w-11 items-center justify-center rounded-xl text-primary shadow-level-2 transition-colors hover:bg-primary/10"
+                            type="button"
+                        >
+                            <IconMapPinPlus className="h-5 w-5" />
+                        </button>
+                    )}
                 </div>
+
+                {/* Location search bar */}
+                <div className="absolute left-4 right-16 top-4 z-30">
+                    <LocationSearch onPlaceSelected={handlePlaceSelected} />
+                </div>
+
+                {/* Route summary banner with travel-mode toggle */}
+                {routePinId && (
+                    <div className="absolute left-1/2 top-[68px] z-30 -translate-x-1/2">
+                        <div className="glass flex items-center gap-1 rounded-full px-1.5 py-1 shadow-level-2">
+                            <div className="flex items-center gap-0.5 rounded-full bg-surface-container p-0.5">
+                                <button
+                                    onClick={() => setTravelMode('DRIVING')}
+                                    aria-pressed={travelMode === 'DRIVING'}
+                                    aria-label="Driving directions"
+                                    type="button"
+                                    className={cn(
+                                        'flex h-7 w-7 items-center justify-center rounded-full transition-colors',
+                                        travelMode === 'DRIVING'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-muted-foreground hover:bg-hairline-cool'
+                                    )}
+                                >
+                                    <IconCar className="h-4 w-4" />
+                                </button>
+                                <button
+                                    onClick={() => setTravelMode('WALKING')}
+                                    aria-pressed={travelMode === 'WALKING'}
+                                    aria-label="Walking directions"
+                                    type="button"
+                                    className={cn(
+                                        'flex h-7 w-7 items-center justify-center rounded-full transition-colors',
+                                        travelMode === 'WALKING'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-muted-foreground hover:bg-hairline-cool'
+                                    )}
+                                >
+                                    <IconWalk className="h-4 w-4" />
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-1 px-2">
+                                {isRouteLoading || !directions?.routes?.[0]?.legs?.[0] ? (
+                                    <span className="text-label-md text-muted-foreground">
+                                        Calculating…
+                                    </span>
+                                ) : (
+                                    <>
+                                        <span className="text-label-lg font-semibold text-foreground">
+                                            {directions.routes[0].legs[0].duration?.text ?? '—'}
+                                        </span>
+                                        <span className="text-label-md text-muted-foreground">
+                                            · {directions.routes[0].legs[0].distance?.text ?? ''}
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+
+                            <button
+                                onClick={handleClearRoute}
+                                className="rounded-full p-1 text-muted-foreground hover:bg-hairline-cool"
+                                aria-label="Clear route"
+                                type="button"
+                            >
+                                <IconX className="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Group selector */}
                 {groups.length >= 1 && (
-                    <div className="no-scrollbar absolute left-4 right-16 top-4 z-20 flex gap-2 overflow-x-auto pb-1">
+                    <div className="no-scrollbar absolute left-4 right-16 top-[68px] z-20 flex gap-2 overflow-x-auto pb-1">
                         {groupId && (
                             <button
                                 onClick={() => router.push('/map')}
@@ -432,7 +738,7 @@ export default function MapPage() {
                 )}
 
                 {/* Bottom navigation */}
-                <div className="absolute bottom-0 left-0 right-0 z-30">
+                <div className="absolute bottom-[13px] left-0 right-0 z-50">
                     {/* Members summary bar */}
                     <button
                         onClick={() => setSheetOpen(!sheetOpen)}
@@ -503,7 +809,7 @@ export default function MapPage() {
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                            className="z-35 glass absolute bottom-[49px] left-0 right-0 max-h-[60vh] overflow-hidden rounded-t-2xl border-t border-outline-variant/30"
+                            className="glass absolute bottom-[66px] left-0 right-0 z-40 max-h-[60vh] overflow-hidden rounded-t-2xl border-t border-outline-variant/30"
                         >
                             <div className="mx-auto my-3 h-1 w-8 rounded-full bg-outline-variant" />
                             <div className="flex items-center justify-between px-5 pb-2">
@@ -591,7 +897,7 @@ export default function MapPage() {
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                            className="z-35 glass absolute bottom-[72px] left-0 right-0 rounded-t-2xl border-t border-outline-variant/30 p-5"
+                            className="z-35 glass absolute bottom-[65px] left-0 right-0 z-20 rounded-t-2xl border-t border-outline-variant/30 p-5"
                         >
                             <div className="mx-auto mb-4 h-1 w-8 rounded-full bg-outline-variant" />
 
@@ -684,6 +990,28 @@ export default function MapPage() {
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* Pin creation sheet */}
+                <CreatePinSheet
+                    pending={pendingPin}
+                    groupId={groupId}
+                    onClose={() => setPendingPin(null)}
+                    onCreated={(pin) => addPin(pin)}
+                />
+
+                {/* Pin info sheet */}
+                <PinInfoSheet
+                    pin={selectedPin}
+                    currentUserId={session?.user?.id}
+                    onClose={() => setSelectedPin(null)}
+                    onDeleted={(pinId) => {
+                        removePin(pinId)
+                        if (routePinId === pinId) handleClearRoute()
+                    }}
+                    onShowRoute={handleShowRoute}
+                    canShowRoute={!!myLocation}
+                    isRouteLoading={isRouteLoading && routePinId === selectedPin?.id}
+                />
             </div>
         </MobileLayout>
     )

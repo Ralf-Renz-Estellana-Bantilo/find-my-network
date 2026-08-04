@@ -103,3 +103,27 @@ export const PIN_CATEGORY_CONFIG = {
     PARKING: { label: 'Parking', icon: 'car', color: '#6b7280' },
     CUSTOM: { label: 'Custom', icon: 'map-pin', color: '#0058bd' },
 }
+
+// UI-facing tag options for saving pins on the map. Each maps to a Prisma
+// PinCategory value so we can persist without a schema migration.
+export const PIN_TAG_OPTIONS = [
+    { value: 'HOME', label: 'Go-to place', emoji: '📍', color: '#0058bd' },
+    { value: 'CUSTOM', label: 'Favorite', emoji: '⭐', color: '#f59e0b' },
+    { value: 'HOTEL', label: 'Travel', emoji: '✈️', color: '#8b5cf6' },
+    { value: 'MEETING_POINT', label: 'Meet-up point', emoji: '🤝', color: '#006e2c' },
+    { value: 'RESTAURANT', label: 'Food', emoji: '🍽️', color: '#f59e0b' },
+    { value: 'OFFICE', label: 'Work', emoji: '💼', color: '#424753' },
+] as const
+
+export type PinTagValue = (typeof PIN_TAG_OPTIONS)[number]['value']
+
+export function getPinTagOption(category: string) {
+    return (
+        PIN_TAG_OPTIONS.find((o) => o.value === category) ?? {
+            value: 'CUSTOM',
+            label: 'Custom',
+            emoji: '📌',
+            color: '#0058bd',
+        }
+    )
+}
