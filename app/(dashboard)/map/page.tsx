@@ -416,9 +416,7 @@ export default function MapPage() {
                             <button
                                 key={g.id}
                                 onClick={() =>
-                                    router.push(
-                                        groupId === g.id ? '/map' : `/map?groupId=${g.id}`
-                                    )
+                                    router.push(groupId === g.id ? '/map' : `/map?groupId=${g.id}`)
                                 }
                                 className={cn(
                                     'glass flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-label-lg font-semibold shadow-level-1',
@@ -445,7 +443,7 @@ export default function MapPage() {
                                 {displayMembers.slice(0, 3).map((m) => (
                                     <div
                                         key={m.userId}
-                                        className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground ring-2 ring-white"
+                                        className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground ring-2 ring-surface"
                                     >
                                         {m.userName?.[0]?.toUpperCase()}
                                     </div>

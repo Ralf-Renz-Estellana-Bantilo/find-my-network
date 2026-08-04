@@ -13,11 +13,11 @@ const buttonVariants = cva(
                 default: 'bg-primary text-primary-foreground hover:bg-primary-deep',
                 destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
                 outline:
-                    'border border-outline-variant/30 bg-background text-hairline-cool hover:text-ink hover:bg-hairline-cool',
-                secondary: 'bg-canvas-night text-white hover:bg-canvas-night-soft',
-                ghost: 'text-ink hover:bg-hairline-cool',
-                link: 'text-ink underline underline-offset-4 hover:no-underline',
-                glass: 'glass text-ink hover:bg-hairline-cool',
+                    'border border-outline-variant bg-background text-foreground hover:bg-hairline-cool',
+                secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/90',
+                ghost: 'text-foreground hover:bg-hairline-cool',
+                link: 'text-foreground underline underline-offset-4 hover:no-underline',
+                glass: 'glass text-foreground hover:bg-hairline-cool',
             },
             size: {
                 default: 'h-9 px-4 py-2 text-sm',

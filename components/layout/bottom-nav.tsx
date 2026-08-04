@@ -2,16 +2,31 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { IconHome, IconUsers, IconMap, IconUser } from '@tabler/icons-react'
+import {
+    IconHome,
+    IconHomeFilled,
+    IconUsers,
+    IconUsersGroup,
+    IconMap,
+    IconMap2,
+    IconUser,
+    IconUserFilled,
+    type Icon,
+} from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { useNotificationsStore } from '@/store/notifications.store'
 
-const navItems = [
-    { href: '/', label: 'Home', icon: IconHome },
-    { href: '/groups', label: 'Groups', icon: IconUsers },
-    { href: '/map', label: 'Map', icon: IconMap },
-    { href: '/profile', label: 'Profile', icon: IconUser },
+const navItems: {
+    href: string
+    label: string
+    icon: Icon
+    activeIcon: Icon
+}[] = [
+    { href: '/', label: 'Home', icon: IconHome, activeIcon: IconHomeFilled },
+    { href: '/groups', label: 'Groups', icon: IconUsers, activeIcon: IconUsersGroup },
+    { href: '/map', label: 'Map', icon: IconMap, activeIcon: IconMap2 },
+    { href: '/profile', label: 'Profile', icon: IconUser, activeIcon: IconUserFilled },
 ]
 
 export function BottomNav() {
@@ -19,55 +34,67 @@ export function BottomNav() {
     const { unreadCount } = useNotificationsStore()
 
     return (
-        <nav className="glass safe-area-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-outline-variant/30 py-1">
-            <div className="flex h-12 items-center justify-around px-2">
-                {navItems.map(({ href, label, icon: Icon }) => {
+        <nav
+            aria-label="Primary"
+            className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant/60 bg-surface/85 backdrop-blur-xl backdrop-saturate-150"
+        >
+            <div className="mx-auto flex h-16 max-w-lg items-stretch justify-around px-2">
+                {navItems.map(({ href, label, icon: Icon, activeIcon: ActiveIcon }) => {
                     const isActive =
                         pathname === href || (href !== '/' && pathname.startsWith(href))
+                    const showBadge = label === 'Home' && unreadCount > 0
+                    const CurrentIcon = isActive ? ActiveIcon : Icon
+
                     return (
                         <Link
                             key={href}
                             href={href}
-                            className="group relative flex h-full flex-1 flex-col items-center justify-center gap-1"
+                            aria-label={label}
+                            aria-current={isActive ? 'page' : undefined}
+                            className="group relative flex flex-1 flex-col items-center justify-center gap-1 py-1.5 outline-none"
                         >
                             <motion.div
-                                className={cn(
-                                    'flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 transition-colors',
-                                    isActive
-                                        ? 'text-primary'
-                                        : 'text-muted-foreground group-hover:text-foreground'
-                                )}
                                 whileTap={{ scale: 0.9 }}
+                                className="relative flex h-8 w-16 items-center justify-center"
                             >
                                 {isActive && (
-                                    <motion.div
-                                        layoutId="nav-indicator"
-                                        className="absolute inset-0 -z-10 rounded-xl bg-primary/10"
-                                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                    <motion.span
+                                        layoutId="nav-pill"
+                                        className="absolute inset-0 rounded-full bg-primary/15"
+                                        transition={{
+                                            type: 'spring',
+                                            stiffness: 380,
+                                            damping: 32,
+                                        }}
                                     />
                                 )}
-                                <div className="relative">
-                                    <Icon
+                                <span className="relative">
+                                    <CurrentIcon
                                         className={cn(
-                                            'h-7 w-7 transition-all',
-                                            isActive ? 'stroke-[1.5]' : 'stroke-[1.2]'
+                                            'h-[22px] w-[22px] transition-colors',
+                                            isActive
+                                                ? 'text-primary-deep dark:text-primary'
+                                                : 'text-muted-foreground group-hover:text-foreground'
                                         )}
+                                        strokeWidth={isActive ? 2 : 1.6}
                                     />
-                                    {label === 'Home' && unreadCount > 0 && (
-                                        <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-tertiary text-label-md font-bold text-white">
+                                    {showBadge && (
+                                        <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tertiary px-1 text-[10px] font-bold leading-none text-white ring-2 ring-surface">
                                             {unreadCount > 9 ? '9+' : unreadCount}
                                         </span>
                                     )}
-                                </div>
-                                {/* <span
-                                    className={cn(
-                                        'transition-all',
-                                        isActive ? 'font-semibold text-primary' : 'font-medium'
-                                    )}
-                                >
-                                    {label}
-                                </span> */}
+                                </span>
                             </motion.div>
+                            <span
+                                className={cn(
+                                    'text-[11px] leading-none tracking-tight transition-colors',
+                                    isActive
+                                        ? 'font-semibold text-primary-deep dark:text-primary'
+                                        : 'font-medium text-muted-foreground group-hover:text-foreground'
+                                )}
+                            >
+                                {label}
+                            </span>
                         </Link>
                     )
                 })}

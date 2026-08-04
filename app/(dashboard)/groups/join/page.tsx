@@ -108,7 +108,8 @@ export default function JoinGroupPage() {
                                 >
                                     {isLoading ? (
                                         <>
-                                            <IconLoader2 className="h-4 w-4 animate-spin" /> Joining...
+                                            <IconLoader2 className="h-4 w-4 animate-spin" />{' '}
+                                            Joining...
                                         </>
                                     ) : (
                                         'Join Group'

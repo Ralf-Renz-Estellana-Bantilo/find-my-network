@@ -45,10 +45,7 @@ export function GroupCard({ group, index = 0 }: GroupCardProps) {
                         {visibleMembers.map((member, i) => (
                             <div
                                 key={member.userId}
-                                className={cn(
-                                    'rounded-full ring-2 ring-white dark:ring-gray-800',
-                                    i > 0 && '-ml-2'
-                                )}
+                                className={cn('rounded-full ring-2 ring-surface', i > 0 && '-ml-2')}
                             >
                                 <UserAvatar
                                     name={member.user.name}
@@ -58,7 +55,7 @@ export function GroupCard({ group, index = 0 }: GroupCardProps) {
                             </div>
                         ))}
                         {remainingCount > 0 && (
-                            <div className="-ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface-container ring-2 ring-white dark:ring-gray-800">
+                            <div className="-ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface-container ring-2 ring-surface">
                                 <span className="text-label-md font-semibold text-muted-foreground">
                                     +{remainingCount}
                                 </span>

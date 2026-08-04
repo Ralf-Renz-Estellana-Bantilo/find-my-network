@@ -19,7 +19,7 @@ export function MobileLayout({
             <main
                 className={cn(
                     'flex-1',
-                    showNav && !fullscreen && 'pb-[calc(72px+env(safe-area-inset-bottom,0px))]',
+                    showNav && !fullscreen && 'pb-[calc(64px+env(safe-area-inset-bottom,12px))]',
                     className
                 )}
             >

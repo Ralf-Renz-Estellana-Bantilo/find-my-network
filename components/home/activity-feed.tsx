@@ -41,7 +41,7 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
                     <div className="relative shrink-0">
                         <UserAvatar name={activity.userName} image={activity.userImage} size="sm" />
                         <span
-                            className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-gray-800"
+                            className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-surface"
                             style={{ backgroundColor: activityColors[activity.type] }}
                         />
                     </div>

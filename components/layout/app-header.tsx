@@ -66,7 +66,11 @@ export function AppHeader({
                             </svg>
                         </div>
                         <span className="text-title-lg font-bold text-primary">
-                            {title ? <h1 className="text-title-lg font-semibold">{title}</h1> : 'FindMyNetwork'}
+                            {title ? (
+                                <h1 className="text-title-lg font-semibold">{title}</h1>
+                            ) : (
+                                'FindMyNetwork'
+                            )}
                         </span>
                     </Link>
                 )}

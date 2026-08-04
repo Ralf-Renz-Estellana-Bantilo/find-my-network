@@ -10,7 +10,7 @@ export function GroupCardSkeleton() {
                 </div>
                 <div className="flex -space-x-2">
                     {[...Array(3)].map((_, i) => (
-                        <Skeleton key={i} className="h-8 w-8 rounded-full ring-2 ring-white" />
+                        <Skeleton key={i} className="h-8 w-8 rounded-full ring-2 ring-surface" />
                     ))}
                 </div>
             </div>

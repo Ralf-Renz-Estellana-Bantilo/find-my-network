@@ -12,7 +12,16 @@ import { MemberListSkeleton } from '@/components/shared/skeleton-loader'
 import { useDeleteGroup } from '@/hooks/use-groups'
 import { useToast } from '@/hooks/use-toast'
 import { useSession } from 'next-auth/react'
-import { IconMapPin, IconMap, IconCrown, IconShield, IconTrash, IconUserMinus, IconSettings, IconPlus } from '@tabler/icons-react'
+import {
+    IconMapPin,
+    IconMap,
+    IconCrown,
+    IconShield,
+    IconTrash,
+    IconUserMinus,
+    IconSettings,
+    IconPlus,
+} from '@tabler/icons-react'
 import Link from 'next/link'
 import { cn, formatRelativeTime } from '@/lib/utils'
 import { motion } from 'framer-motion'

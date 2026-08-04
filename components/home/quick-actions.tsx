@@ -24,14 +24,14 @@ const actions = [
         label: 'Pin\nLocation',
         icon: IconMapPin,
         href: '/map?action=pin',
-        bg: 'bg-hairline-cool',
-        color: 'text-ink',
+        bg: 'bg-surface-container',
+        color: 'text-foreground',
     },
     {
         label: 'Share My\nLocation',
         icon: IconShare2,
         href: '/map?action=share',
-        bg: 'bg-muted',
+        bg: 'bg-surface-container',
         color: 'text-muted-foreground',
     },
 ]

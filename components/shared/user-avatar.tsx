@@ -31,9 +31,7 @@ export function UserAvatar({
             {showPulse && (
                 <div className="absolute inset-0 animate-pulse-ring rounded-full bg-secondary/40" />
             )}
-            <Avatar
-                className={cn(sizeClasses[size], 'ring-2 ring-white dark:ring-gray-800', className)}
-            >
+            <Avatar className={cn(sizeClasses[size], 'ring-2 ring-surface', className)}>
                 <AvatarImage src={image || ''} alt={name || ''} />
                 <AvatarFallback className="bg-primary font-semibold text-white">
                     {getInitials(name)}
@@ -42,7 +40,7 @@ export function UserAvatar({
             {isOnline !== undefined && (
                 <span
                     className={cn(
-                        'absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-gray-800',
+                        'absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-surface',
                         isOnline ? 'bg-secondary' : 'bg-outline'
                     )}
                 />

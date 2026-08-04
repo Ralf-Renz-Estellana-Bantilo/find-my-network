@@ -73,7 +73,7 @@ export default async function LoginPage({
                     >
                         <button
                             type="submit"
-                            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl border-2 border-outline-variant bg-background text-base font-medium shadow-level-1 transition-colors hover:bg-hairline-cool hover:text-background"
+                            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl border-2 border-outline-variant bg-background text-base font-medium text-foreground shadow-level-1 transition-colors hover:bg-hairline-cool"
                         >
                             <svg width="20" height="20" viewBox="0 0 24 24">
                                 <path

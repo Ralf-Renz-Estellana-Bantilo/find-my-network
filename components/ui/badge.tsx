@@ -12,7 +12,8 @@ const badgeVariants = cva(
                 destructive: 'border-transparent bg-destructive text-destructive-foreground',
                 outline: 'text-ink border-hairline-strong',
                 success: 'border-transparent bg-primary/15 text-primary-deep',
-                warning: 'border-transparent bg-yellow-100 text-yellow-800',
+                warning:
+                    'border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
             },
         },
         defaultVariants: { variant: 'default' },

@@ -44,7 +44,7 @@ export function InviteShare({ inviteCode, groupId, onRegenerate }: InviteSharePr
     return (
         <div className="space-y-5">
             <div className="flex flex-col items-center gap-4 rounded-xl bg-surface-container-low p-5">
-                <div className="rounded-xl bg-white p-3 shadow-level-1">
+                <div className="rounded-xl bg-white p-3 shadow-level-1 ring-1 ring-black/5">
                     <QRCode value={inviteUrl} size={160} />
                 </div>
 
