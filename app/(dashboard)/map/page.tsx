@@ -39,9 +39,11 @@ import {
     IconCurrentLocation,
     IconEyeOff,
     IconGauge,
+    IconLoader2,
     IconMapPin,
     IconMapPinPlus,
     IconNavigation,
+    IconRoute,
     IconStack2,
     IconWalk,
     IconX,
@@ -102,7 +104,9 @@ export default function MapPage() {
         Array<{ userId: string; userName: string | null; userImage: string | null }>
     >([])
     const [pendingPin, setPendingPin] = useState<PendingPin | null>(null)
-    const [routePinId, setRoutePinId] = useState<string | null>(null)
+    const [routeTarget, setRouteTarget] = useState<
+        { type: 'pin'; id: string } | { type: 'member'; id: string } | null
+    >(null)
     const [directions, setDirections] = useState<google.maps.DirectionsResult | null>(null)
     const [isRouteLoading, setIsRouteLoading] = useState(false)
     const [travelMode, setTravelMode] = useState<'DRIVING' | 'WALKING'>('DRIVING')
@@ -121,18 +125,40 @@ export default function MapPage() {
         return () => mediaQuery.removeEventListener('change', handler)
     }, [])
 
-    // Ref mirrors isFollowingMe so drag-start can turn following off synchronously,
-    // preventing a mid-drag myLocation update from panning the map back.
+    // Ref mirrors isFollowingMe so any caller can turn following off synchronously,
+    // preventing a myLocation update that lands between setState and re-render from
+    // panning the map back to the user.
     const followingMeRef = useRef(isFollowingMe)
     useEffect(() => {
         followingMeRef.current = isFollowingMe
     }, [isFollowingMe])
 
-    // Follow my location (imperative — map is uncontrolled)
+    const stopFollowing = useCallback(() => {
+        followingMeRef.current = false
+        setFollowingMe(false)
+    }, [setFollowingMe])
+
+    // Ref tracks the route target we last fit bounds for, so we only fit once per
+    // target change instead of re-fitting on every direction recompute (which happens
+    // on every myLocation/memberLocations tick and would yank the map around).
+    const fitBoundsForRouteTargetRef = useRef<string | null>(null)
+
+    // Tracks the last position we followed to. myLocation gets a fresh coords object
+    // on every GPS tick even when values are unchanged, so we compare lat/lng to skip
+    // no-op updates that would otherwise keep restarting panTo animations.
+    const lastFollowPosRef = useRef<{ lat: number; lng: number } | null>(null)
+
+    // Follow my location. Uses setCenter (instant) instead of panTo (animated) —
+    // watchPosition fires frequently with small GPS jitter, and stacking ~200ms
+    // panTo animations produces a visibly glitchy, jittery map. Instant snaps at
+    // typical follow zoom are sub-pixel for micro-updates and imperceptible.
     useEffect(() => {
-        if (followingMeRef.current && myLocation && map) {
-            map.panTo({ lat: myLocation.latitude, lng: myLocation.longitude })
-        }
+        if (!followingMeRef.current || !myLocation || !map) return
+        const target = { lat: myLocation.latitude, lng: myLocation.longitude }
+        const last = lastFollowPosRef.current
+        if (last && last.lat === target.lat && last.lng === target.lng) return
+        map.setCenter(target)
+        lastFollowPosRef.current = target
     }, [myLocation, map])
 
     // Fetch group members when groupId is present in URL
@@ -234,13 +260,16 @@ export default function MapPage() {
 
     // Compute driving directions whenever a route target is set
     useEffect(() => {
-        if (!routePinId || !myLocation) {
+        if (!routeTarget || !myLocation) {
             setDirections(null)
             setIsRouteLoading(false)
             return
         }
-        const targetPin = pins.find((p) => p.id === routePinId)
-        if (!targetPin) {
+        const destination =
+            routeTarget.type === 'pin'
+                ? pins.find((p) => p.id === routeTarget.id)
+                : memberLocations.get(routeTarget.id)
+        if (!destination) {
             setDirections(null)
             setIsRouteLoading(false)
             return
@@ -252,7 +281,7 @@ export default function MapPage() {
         service.route(
             {
                 origin: { lat: myLocation.latitude, lng: myLocation.longitude },
-                destination: { lat: targetPin.latitude, lng: targetPin.longitude },
+                destination: { lat: destination.latitude, lng: destination.longitude },
                 travelMode:
                     travelMode === 'WALKING'
                         ? window.google.maps.TravelMode.WALKING
@@ -263,6 +292,12 @@ export default function MapPage() {
                 setIsRouteLoading(false)
                 if (status === 'OK' && result) {
                     setDirections(result)
+                    const bounds = result.routes[0]?.bounds
+                    const targetKey = `${routeTarget.type}:${routeTarget.id}`
+                    if (map && bounds && fitBoundsForRouteTargetRef.current !== targetKey) {
+                        map.fitBounds(bounds, 80)
+                        fitBoundsForRouteTargetRef.current = targetKey
+                    }
                 } else {
                     setDirections(null)
                     toast({
@@ -276,7 +311,7 @@ export default function MapPage() {
         return () => {
             cancelled = true
         }
-    }, [routePinId, myLocation, pins, travelMode, toast])
+    }, [routeTarget, myLocation, pins, memberLocations, travelMode, toast, map])
 
     const handleShowRoute = useCallback(
         (targetPin: LocationPinWithUser) => {
@@ -288,15 +323,35 @@ export default function MapPage() {
                 })
                 return
             }
-            setRoutePinId(targetPin.id)
-            setFollowingMe(false)
+            setRouteTarget({ type: 'pin', id: targetPin.id })
+            setSelectedPin(null)
+            stopFollowing()
         },
-        [myLocation, toast, setFollowingMe]
+        [myLocation, toast, stopFollowing, setSelectedPin]
+    )
+
+    const handleShowRouteToMember = useCallback(
+        (member: LiveLocation) => {
+            if (!myLocation) {
+                toast({
+                    title: 'Location not available',
+                    description: 'Enable location sharing to see the route from where you are.',
+                    variant: 'destructive',
+                })
+                return
+            }
+            setRouteTarget({ type: 'member', id: member.userId })
+            setSelectedMember(null)
+            setSheetOpen(false)
+            stopFollowing()
+        },
+        [myLocation, toast, stopFollowing, setSelectedMember]
     )
 
     const handleClearRoute = useCallback(() => {
-        setRoutePinId(null)
+        setRouteTarget(null)
         setDirections(null)
+        fitBoundsForRouteTargetRef.current = null
     }, [])
 
     const reverseGeocode = useCallback((lat: number, lng: number): Promise<string | undefined> => {
@@ -333,9 +388,9 @@ export default function MapPage() {
             const lng = e.latLng.lng()
             const address = await reverseGeocode(lat, lng)
             setPendingPin({ latitude: lat, longitude: lng, address })
-            setFollowingMe(false)
+            stopFollowing()
         },
-        [groupId, reverseGeocode, setFollowingMe]
+        [groupId, reverseGeocode, stopFollowing]
     )
 
     const handlePlaceSelected = useCallback(
@@ -344,7 +399,7 @@ export default function MapPage() {
                 map.panTo({ lat: place.latitude, lng: place.longitude })
                 map.setZoom(16)
             }
-            setFollowingMe(false)
+            stopFollowing()
             if (!groupId) {
                 notifyPinNeedsGroup()
                 return
@@ -356,7 +411,7 @@ export default function MapPage() {
                 suggestedName: place.name,
             })
         },
-        [map, groupId, notifyPinNeedsGroup, setFollowingMe]
+        [map, groupId, notifyPinNeedsGroup, stopFollowing]
     )
 
     const handleDropHereClick = useCallback(async () => {
@@ -371,8 +426,8 @@ export default function MapPage() {
         const lng = c.lng()
         const address = await reverseGeocode(lat, lng)
         setPendingPin({ latitude: lat, longitude: lng, address })
-        setFollowingMe(false)
-    }, [map, groupId, notifyPinNeedsGroup, reverseGeocode, setFollowingMe])
+        stopFollowing()
+    }, [map, groupId, notifyPinNeedsGroup, reverseGeocode, stopFollowing])
 
     // Deep-link: /map?action=share auto-enables sharing (from home quick action)
     useEffect(() => {
@@ -393,21 +448,20 @@ export default function MapPage() {
     }
 
     const handleMapDrag = () => {
-        followingMeRef.current = false
-        setFollowingMe(false)
+        stopFollowing()
     }
 
     const focusMember = useCallback(
         (member: LiveLocation) => {
             setSelectedMember(member.userId)
             setSheetOpen(true)
-            setFollowingMe(false)
+            stopFollowing()
             if (map) {
                 map.panTo({ lat: member.latitude, lng: member.longitude })
                 map.setZoom(16)
             }
         },
-        [map, setSelectedMember, setFollowingMe]
+        [map, setSelectedMember, stopFollowing]
     )
 
     const selectedMember = selectedMemberId ? memberLocations.get(selectedMemberId) : null
@@ -444,7 +498,7 @@ export default function MapPage() {
             bounds.extend({ lat: myLocation.latitude, lng: myLocation.longitude })
         }
         map.fitBounds(bounds, 80)
-        setFollowingMe(false)
+        stopFollowing()
         // Only fit on initial load per groupId
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, groupId, groupMemberIds])
@@ -645,13 +699,13 @@ export default function MapPage() {
                 </div>
 
                 {/* Location search bar */}
-                <div className="absolute left-4 right-16 top-4 z-30">
+                <div className="absolute left-4 right-4 top-4 z-30">
                     <LocationSearch onPlaceSelected={handlePlaceSelected} />
                 </div>
 
                 {/* Route summary banner with travel-mode toggle */}
-                {routePinId && (
-                    <div className="absolute left-1/2 top-[68px] z-30 -translate-x-1/2">
+                {routeTarget && (
+                    <div className="absolute bottom-[70px] left-1/2 z-30 -translate-x-1/2">
                         <div className="glass flex items-center gap-1 rounded-full px-1.5 py-1 shadow-level-2">
                             <div className="flex items-center gap-0.5 rounded-full bg-surface-container p-0.5">
                                 <button
@@ -776,37 +830,6 @@ export default function MapPage() {
                     </button>
                 </div>
 
-                {/* Bottom nav */}
-                {/* <div className="glass absolute bottom-0 left-0 right-0 z-40 border-t border-outline-variant/30">
-                    <nav className="flex h-[72px] items-center justify-around px-2">
-                        {[
-                            { href: '/', label: 'Home', icon: '🏠' },
-                            { href: '/groups', label: 'Groups', icon: '👥' },
-                            { href: '/map', label: 'Map', icon: '🗺️', active: true },
-                            { href: '/profile', label: 'Profile', icon: '👤' },
-                        ].map(({ href, label, icon, active }) => (
-                            <a
-                                key={href}
-                                href={href}
-                                className={cn(
-                                    'flex flex-col items-center gap-1 rounded-xl px-4 py-1.5',
-                                    active && 'bg-primary/10'
-                                )}
-                            >
-                                <span className="text-xl">{icon}</span>
-                                <span
-                                    className={cn(
-                                        'text-label-md',
-                                        active ? 'font-semibold text-primary' : 'text-muted-foreground'
-                                    )}
-                                >
-                                    {label}
-                                </span>
-                            </a>
-                        ))}
-                    </nav>
-                </div> */}
-
                 {/* Members list sheet */}
                 <AnimatePresence>
                     {sheetOpen && !selectedMember && (
@@ -815,7 +838,7 @@ export default function MapPage() {
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                            className="glass absolute bottom-[66px] left-0 right-0 z-40 max-h-[60vh] overflow-hidden rounded-t-2xl border-t border-outline-variant/30"
+                            className="glass absolute bottom-[62px] left-0 right-0 z-40 max-h-[60vh] overflow-hidden rounded-t-2xl border-t border-outline-variant/30"
                         >
                             <div className="mx-auto my-3 h-1 w-8 rounded-full bg-outline-variant" />
                             <div className="flex items-center justify-between px-5 pb-2">
@@ -978,21 +1001,48 @@ export default function MapPage() {
                                 ))}
                             </div>
 
-                            <Button
-                                className="w-full gap-2"
-                                onClick={() => {
-                                    if (map) {
-                                        map.panTo({
-                                            lat: selectedMember.latitude,
-                                            lng: selectedMember.longitude,
-                                        })
-                                        map.setZoom(16)
+                            <div className="flex gap-2">
+                                <Button
+                                    className="w-full gap-2"
+                                    variant="outline"
+                                    onClick={() => {
+                                        if (map) {
+                                            map.panTo({
+                                                lat: selectedMember.latitude,
+                                                lng: selectedMember.longitude,
+                                            })
+                                            map.setZoom(16)
+                                        }
+                                    }}
+                                >
+                                    <IconNavigation className="h-4 w-4" />
+                                    Pan to {selectedMember.userName}
+                                </Button>
+                                <Button
+                                    className="w-full gap-2"
+                                    onClick={() => handleShowRouteToMember(selectedMember)}
+                                    disabled={
+                                        !myLocation ||
+                                        (isRouteLoading &&
+                                            routeTarget?.type === 'member' &&
+                                            routeTarget.id === selectedMember.userId)
                                     }
-                                }}
-                            >
-                                <IconNavigation className="h-4 w-4" />
-                                Navigate to {selectedMember.userName}
-                            </Button>
+                                    title={
+                                        myLocation
+                                            ? 'Show route from your location'
+                                            : 'Enable location sharing to see the route'
+                                    }
+                                >
+                                    {isRouteLoading &&
+                                    routeTarget?.type === 'member' &&
+                                    routeTarget.id === selectedMember.userId ? (
+                                        <IconLoader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <IconRoute className="h-4 w-4" />
+                                    )}
+                                    Show route to {selectedMember.userName}
+                                </Button>
+                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -1012,11 +1062,17 @@ export default function MapPage() {
                     onClose={() => setSelectedPin(null)}
                     onDeleted={(pinId) => {
                         removePin(pinId)
-                        if (routePinId === pinId) handleClearRoute()
+                        if (routeTarget?.type === 'pin' && routeTarget.id === pinId) {
+                            handleClearRoute()
+                        }
                     }}
                     onShowRoute={handleShowRoute}
                     canShowRoute={!!myLocation}
-                    isRouteLoading={isRouteLoading && routePinId === selectedPin?.id}
+                    isRouteLoading={
+                        isRouteLoading &&
+                        routeTarget?.type === 'pin' &&
+                        routeTarget.id === selectedPin?.id
+                    }
                 />
             </div>
         </MobileLayout>

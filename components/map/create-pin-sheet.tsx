@@ -91,7 +91,7 @@ export function CreatePinSheet({ pending, groupId, onClose, onCreated }: CreateP
                     animate={{ y: 0 }}
                     exit={{ y: '100%' }}
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className="glass absolute bottom-[49px] left-0 right-0 z-40 rounded-t-2xl border-t border-outline-variant/30 p-5"
+                    className="glass absolute bottom-0 left-0 right-0 z-50 rounded-t-2xl border-t border-outline-variant/30 p-5"
                 >
                     <div className="mx-auto mb-4 h-1 w-8 rounded-full bg-outline-variant" />
 
@@ -101,7 +101,7 @@ export function CreatePinSheet({ pending, groupId, onClose, onCreated }: CreateP
                         </div>
                         <div className="flex-1">
                             <h3 className="text-title-lg font-semibold">Pin this location</h3>
-                            <p className="truncate text-body-md text-muted-foreground">
+                            <p className="line-clamp-2 text-body-md text-muted-foreground">
                                 {pending.address ||
                                     `${pending.latitude.toFixed(5)}, ${pending.longitude.toFixed(5)}`}
                             </p>

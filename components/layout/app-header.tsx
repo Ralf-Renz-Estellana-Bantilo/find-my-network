@@ -9,6 +9,7 @@ import {
     IconAdjustments,
     IconLogout,
 } from '@tabler/icons-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -56,7 +57,7 @@ export function AppHeader({
         >
             <div className="flex items-center gap-3">
                 {showBack ? (
-                    <Link href={backHref}>
+                    <Link href={backHref} className="flex items-center gap-1">
                         <motion.div whileTap={{ scale: 0.9 }}>
                             <Button variant="ghost" size="icon" className="rounded-xl">
                                 <svg
@@ -73,20 +74,22 @@ export function AppHeader({
                                 </svg>
                             </Button>
                         </motion.div>
+                        <span className="text-title-lg font-bold text-primary">
+                            {title ? <>{title}</> : 'Back'}
+                        </span>
                     </Link>
                 ) : (
                     <Link href="/" className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                            </svg>
-                        </div>
+                        <Image
+                            src="/icons/location-pin-icon.png"
+                            alt="FindMyNetwork"
+                            width={28}
+                            height={28}
+                            className="h-7 w-7"
+                            priority
+                        />
                         <span className="text-title-lg font-bold text-primary">
-                            {title ? (
-                                <h1 className="text-title-lg font-semibold">{title}</h1>
-                            ) : (
-                                'FindMyNetwork'
-                            )}
+                            {title ? <>{title}</> : 'FindMyNetwork'}
                         </span>
                     </Link>
                 )}

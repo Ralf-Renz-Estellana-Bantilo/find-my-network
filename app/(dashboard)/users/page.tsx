@@ -206,7 +206,7 @@ export default function UsersPage() {
                                         <p className="truncate text-label-md text-muted-foreground">
                                             {user.email || '—'}
                                         </p>
-                                        <p className="text-label-sm text-muted-foreground">
+                                        <p className="text-label-md text-muted-foreground">
                                             {user._count.groupMemberships} groups · joined{' '}
                                             {formatRelativeTime(new Date(user.createdAt))}
                                         </p>
@@ -218,7 +218,7 @@ export default function UsersPage() {
                                                 type="button"
                                                 disabled={isPending}
                                                 className={cn(
-                                                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-md font-semibold transition-opacity',
+                                                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold transition-opacity',
                                                     meta.badge,
                                                     isPending && 'opacity-50'
                                                 )}
@@ -256,9 +256,11 @@ export default function UsersPage() {
                                                         }}
                                                     >
                                                         {m.icon}
-                                                        <span className="flex-1">{m.label}</span>
+                                                        <span className="flex-1 text-sm">
+                                                            {m.label}
+                                                        </span>
                                                         {isCurrent && (
-                                                            <span className="text-label-sm text-muted-foreground">
+                                                            <span className="text-sm text-muted-foreground">
                                                                 current
                                                             </span>
                                                         )}

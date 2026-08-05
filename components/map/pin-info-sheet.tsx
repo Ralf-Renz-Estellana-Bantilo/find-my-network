@@ -20,7 +20,9 @@ interface PinInfoSheetProps {
     pin: LocationPinWithUser | null
     currentUserId: string | undefined
     onClose: () => void
+    // eslint-disable-next-line no-unused-vars
     onDeleted: (pinId: string) => void
+    // eslint-disable-next-line no-unused-vars
     onShowRoute?: (pin: LocationPinWithUser) => void
     canShowRoute?: boolean
     isRouteLoading?: boolean
@@ -72,7 +74,7 @@ export function PinInfoSheet({
                     animate={{ y: 0 }}
                     exit={{ y: '100%' }}
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className="glass absolute bottom-[66px] left-0 right-0 z-40 rounded-t-2xl border-t border-outline-variant/30 p-5"
+                    className="glass absolute bottom-0 left-0 right-0 z-50 rounded-t-2xl border-t border-outline-variant/30 p-5"
                 >
                     <div className="mx-auto mb-4 h-1 w-8 rounded-full bg-outline-variant" />
 
