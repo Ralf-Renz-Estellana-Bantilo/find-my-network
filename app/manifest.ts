@@ -37,12 +37,12 @@ export default function manifest(): MetadataRoute.Manifest {
             {
                 name: 'Open Map',
                 url: '/map',
-                icons: [{ src: '/icons/icon-96.png', sizes: '96x96' }],
+                icons: [{ src: '/icons/icon-96.png', sizes: '96x96', type: 'image/png' }],
             },
             {
                 name: 'My Groups',
                 url: '/groups',
-                icons: [{ src: '/icons/icon-96.png', sizes: '96x96' }],
+                icons: [{ src: '/icons/icon-96.png', sizes: '96x96', type: 'image/png' }],
             },
         ],
     }
