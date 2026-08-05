@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Source_Sans_3 } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/providers'
+import { Analytics } from '@vercel/analytics/next'
 
 const sourceSans = Source_Sans_3({
     subsets: ['latin'],
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
         locale: 'en_US',
     },
     twitter: { card: 'summary_large_image' },
+    manifest: '/manifest.json',
     appleWebApp: { capable: true, statusBarStyle: 'default', title: 'FindMyNetwork' },
     formatDetection: { telephone: false },
     icons: {
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="en" suppressHydrationWarning>
             <body className={`${sourceSans.variable} font-sans`}>
                 <Providers>{children}</Providers>
+                <Analytics />
             </body>
         </html>
     )
