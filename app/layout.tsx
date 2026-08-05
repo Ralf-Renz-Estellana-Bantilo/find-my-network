@@ -23,7 +23,6 @@ export const metadata: Metadata = {
         locale: 'en_US',
     },
     twitter: { card: 'summary_large_image' },
-    manifest: '/manifest.json',
     appleWebApp: { capable: true, statusBarStyle: 'default', title: 'FindMyNetwork' },
     formatDetection: { telephone: false },
     icons: {

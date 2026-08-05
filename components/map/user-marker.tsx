@@ -66,10 +66,7 @@ export function UserMapMarker({
             const projection = overlay.getProjection()
             if (!projection) return
             const point = projection.fromLatLngToDivPixel(
-                new google.maps.LatLng(
-                    positionRef.current.lat,
-                    positionRef.current.lng
-                )
+                new google.maps.LatLng(positionRef.current.lat, positionRef.current.lng)
             )
             if (point) {
                 div.style.transform = `translate(${point.x}px, ${point.y}px)`

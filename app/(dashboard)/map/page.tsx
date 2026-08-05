@@ -580,10 +580,7 @@ export default function MapPage() {
                         We already fit bounds ourselves once per route via the
                         fitBoundsForRouteTargetRef guard. */}
                     {directions && (
-                        <DirectionsRenderer
-                            directions={directions}
-                            options={directionsOptions}
-                        />
+                        <DirectionsRenderer directions={directions} options={directionsOptions} />
                     )}
 
                     {/* My location marker (account picture) */}
