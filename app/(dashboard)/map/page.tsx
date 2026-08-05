@@ -55,6 +55,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const LIBRARIES: ('places' | 'geometry')[] = ['places', 'geometry']
 
+// Directions renderer options — hoisted to module scope so the reference is stable.
+// @react-google-maps/api's DirectionsRenderer re-runs setOptions whenever options
+// changes reference, and setOptions with preserveViewport !== true refits map bounds.
+// A fresh object literal on every render would refit the map on every re-render.
+const directionsOptions: google.maps.DirectionsRendererOptions = {
+    suppressMarkers: true,
+    preserveViewport: true,
+    polylineOptions: {
+        strokeColor: '#3ecf8e',
+        strokeWeight: 5,
+        strokeOpacity: 0.9,
+    },
+}
+
 const mapStyles = [
     {
         featureType: 'poi',
@@ -464,6 +478,22 @@ export default function MapPage() {
         [map, setSelectedMember, stopFollowing]
     )
 
+    // GoogleMap options — memoized because @react-google-maps/api calls
+    // map.setOptions on every parent re-render when the options prop reference
+    // changes. A fresh object literal on every render can fight with in-progress
+    // gestures and repeatedly re-apply styles.
+    const mapOptions = useMemo<google.maps.MapOptions>(
+        () => ({
+            mapTypeId: mapType,
+            disableDefaultUI: true,
+            zoomControl: false,
+            styles: isDark ? darkMapStyles : mapStyles,
+            clickableIcons: false,
+            gestureHandling: 'greedy',
+        }),
+        [mapType, isDark]
+    )
+
     const selectedMember = selectedMemberId ? memberLocations.get(selectedMemberId) : null
     const selectedPin = selectedPinId ? pins.find((p) => p.id === selectedPinId) || null : null
     const visibleMembers = useMemo(() => {
@@ -538,29 +568,21 @@ export default function MapPage() {
                     onLoad={handleMapLoad}
                     onDragStart={handleMapDrag}
                     onClick={handleMapClick}
-                    options={{
-                        mapTypeId: mapType,
-                        disableDefaultUI: true,
-                        zoomControl: false,
-                        styles: isDark ? darkMapStyles : mapStyles,
-                        clickableIcons: false,
-                        gestureHandling: 'greedy',
-                    }}
+                    options={mapOptions}
                 >
                     {showTraffic && <TrafficLayer />}
 
-                    {/* Route from my location to a pinned location */}
+                    {/* Route from my location to a pinned location.
+                        preserveViewport keeps the renderer from re-fitting bounds on
+                        every setOptions call — the library re-runs setOptions on every
+                        parent re-render because the options prop is a fresh reference,
+                        which would yank the map back on every GPS tick.
+                        We already fit bounds ourselves once per route via the
+                        fitBoundsForRouteTargetRef guard. */}
                     {directions && (
                         <DirectionsRenderer
                             directions={directions}
-                            options={{
-                                suppressMarkers: true,
-                                polylineOptions: {
-                                    strokeColor: '#3ecf8e',
-                                    strokeWeight: 5,
-                                    strokeOpacity: 0.9,
-                                },
-                            }}
+                            options={directionsOptions}
                         />
                     )}
 
