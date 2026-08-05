@@ -1,26 +1,11 @@
 import NextAuth from 'next-auth'
-import GoogleProvider from 'next-auth/providers/google'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import prisma from '@/lib/prisma'
+import authConfig from '@/lib/auth.config'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+    ...authConfig,
     adapter: PrismaAdapter(prisma),
-    providers: [
-        GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-            profile(profile) {
-                return {
-                    id: profile.sub,
-                    name: profile.name,
-                    email: profile.email,
-                    image: profile.picture,
-                    googleId: profile.sub,
-                }
-            },
-        }),
-    ],
-    session: { strategy: 'jwt' },
     callbacks: {
         async jwt({ token, user, trigger }) {
             if (user) {
@@ -45,13 +30,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             return session
         },
     },
-    pages: {
-        signIn: '/login',
-        error: '/login',
-    },
     events: {
         async createUser({ user }) {
-            // Default new users to the normal user type and create their settings row.
             await prisma.user.update({
                 where: { id: user.id! },
                 data: { userTypeCode: 'normal' },

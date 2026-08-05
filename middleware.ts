@@ -1,12 +1,13 @@
-import { auth } from '@/lib/auth'
+import NextAuth from 'next-auth'
+import authConfig from '@/lib/auth.config'
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+
+const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
     const { pathname } = req.nextUrl
     const isAuthenticated = !!req.auth
 
-    // Public routes
     const publicRoutes = ['/login', '/invite', '/api/auth']
     const isPublic = publicRoutes.some((route) => pathname.startsWith(route))
 
