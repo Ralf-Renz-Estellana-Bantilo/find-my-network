@@ -49,7 +49,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const LIBRARIES: ('places' | 'geometry')[] = ['places', 'geometry']
 
@@ -86,8 +86,6 @@ export default function MapPage() {
         mapType,
         showTraffic,
         selectedMemberId,
-        setCenter,
-        setZoom,
         toggleTraffic,
         setSelectedMember,
         isFollowingMe,
@@ -123,14 +121,19 @@ export default function MapPage() {
         return () => mediaQuery.removeEventListener('change', handler)
     }, [])
 
-    // Follow my location
+    // Ref mirrors isFollowingMe so drag-start can turn following off synchronously,
+    // preventing a mid-drag myLocation update from panning the map back.
+    const followingMeRef = useRef(isFollowingMe)
     useEffect(() => {
-        if (isFollowingMe && myLocation && map) {
-            const newCenter = { lat: myLocation.latitude, lng: myLocation.longitude }
-            map.panTo(newCenter)
-            setCenter(newCenter)
+        followingMeRef.current = isFollowingMe
+    }, [isFollowingMe])
+
+    // Follow my location (imperative — map is uncontrolled)
+    useEffect(() => {
+        if (followingMeRef.current && myLocation && map) {
+            map.panTo({ lat: myLocation.latitude, lng: myLocation.longitude })
         }
-    }, [myLocation, isFollowingMe, map, setCenter])
+    }, [myLocation, map])
 
     // Fetch group members when groupId is present in URL
     useEffect(() => {
@@ -390,6 +393,7 @@ export default function MapPage() {
     }
 
     const handleMapDrag = () => {
+        followingMeRef.current = false
         setFollowingMe(false)
     }
 
@@ -472,12 +476,14 @@ export default function MapPage() {
                 {/* Map */}
                 <GoogleMap
                     mapContainerClassName="w-full h-[calc(100%-62px)]"
+                    // Effectively uncontrolled: store values are stable (never written
+                    // after mount) so the library only reads them once. Programmatic
+                    // navigation uses map.panTo/setZoom to avoid snap-back on re-renders.
                     center={center}
                     zoom={zoom}
                     onLoad={handleMapLoad}
                     onDragStart={handleMapDrag}
                     onClick={handleMapClick}
-                    onZoomChanged={() => map && setZoom(map.getZoom() || 14)}
                     options={{
                         mapTypeId: mapType,
                         disableDefaultUI: true,
