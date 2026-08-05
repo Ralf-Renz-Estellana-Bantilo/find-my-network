@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: 'FindMyNetwork',
         short_name: 'FindMyNetwork',
         description: 'Track your family, friends, and teammates in real time.',
-        start_url: '/',
+        start_url: '/login',
         display: 'standalone',
         background_color: '#fcf9f8',
         theme_color: '#0058bd',

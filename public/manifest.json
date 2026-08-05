@@ -2,7 +2,7 @@
     "name": "FindMyNetwork",
     "short_name": "FindMyNetwork",
     "description": "Track your family, friends, and teammates in real time.",
-    "start_url": "/",
+    "start_url": "/login",
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",
