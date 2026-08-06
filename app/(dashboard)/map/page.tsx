@@ -1023,7 +1023,7 @@ export default function MapPage() {
                             <div className="flex gap-2">
                                 <Button
                                     className="w-full gap-2"
-                                    variant="outline"
+                                    variant="secondary"
                                     onClick={() => {
                                         if (map) {
                                             map.panTo({
@@ -1035,7 +1035,7 @@ export default function MapPage() {
                                     }}
                                 >
                                     <IconNavigation className="h-4 w-4" />
-                                    Pan to {selectedMember.userName}
+                                    Pan
                                 </Button>
                                 <Button
                                     className="w-full gap-2"
@@ -1059,7 +1059,7 @@ export default function MapPage() {
                                     ) : (
                                         <IconRoute className="h-4 w-4" />
                                     )}
-                                    Show route to {selectedMember.userName}
+                                    Show Route
                                 </Button>
                             </div>
                         </motion.div>
