@@ -3,6 +3,7 @@
 import { useSession } from 'next-auth/react'
 import { MobileLayout } from '@/components/layout/mobile-layout'
 import { AppHeader } from '@/components/layout/app-header'
+import { BackgroundPattern } from '@/components/shared/background-pattern'
 import { GroupCard } from '@/components/groups/group-card'
 import { QuickActions } from '@/components/home/quick-actions'
 import { ActivityFeed } from '@/components/home/activity-feed'
@@ -60,9 +61,10 @@ export default function HomePage() {
 
     return (
         <MobileLayout>
+            <BackgroundPattern />
             <AppHeader />
 
-            <div className="px-5 pb-2 pt-4">
+            <div className="relative z-10 px-5 pb-2 pt-4">
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
                     <h1 className="text-headline-md font-bold">
                         {greeting}, {firstName}
@@ -75,7 +77,7 @@ export default function HomePage() {
                 </motion.div>
             </div>
 
-            <div className="space-y-6 px-5 pb-6">
+            <div className="relative z-10 space-y-6 px-5 pb-6">
                 {/* Active Groups */}
                 <section>
                     <div className="mb-3 flex items-center justify-between">

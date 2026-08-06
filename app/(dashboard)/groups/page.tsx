@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { MobileLayout } from '@/components/layout/mobile-layout'
 import { AppHeader } from '@/components/layout/app-header'
+import { BackgroundPattern } from '@/components/shared/background-pattern'
 import { GroupCard } from '@/components/groups/group-card'
 import { GroupCardSkeleton } from '@/components/shared/skeleton-loader'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -26,9 +27,10 @@ export default function GroupsPage() {
 
     return (
         <MobileLayout>
+            <BackgroundPattern />
             <AppHeader title="Groups" />
 
-            <div className="space-y-4 px-5 pb-6 pt-4">
+            <div className="relative z-10 space-y-4 px-5 pb-6 pt-4">
                 {/* Search */}
                 <div className="relative">
                     <IconSearch className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

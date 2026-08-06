@@ -5,6 +5,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useTheme } from 'next-themes'
 import { MobileLayout } from '@/components/layout/mobile-layout'
 import { AppHeader } from '@/components/layout/app-header'
+import { BackgroundPattern } from '@/components/shared/background-pattern'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -81,9 +82,10 @@ export default function ProfilePage() {
 
     return (
         <MobileLayout>
+            <BackgroundPattern />
             <AppHeader title="Profile" />
 
-            <div className="space-y-6 px-5 pb-8 pt-4">
+            <div className="relative z-10 space-y-6 px-5 pb-8 pt-4">
                 {/* Profile card */}
                 <motion.div
                     initial={{ opacity: 0, y: 8 }}

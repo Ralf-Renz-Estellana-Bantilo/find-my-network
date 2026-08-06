@@ -15,7 +15,7 @@ export function MobileLayout({
     fullscreen = false,
 }: MobileLayoutProps) {
     return (
-        <div className="mx-auto flex min-h-screen flex-col bg-background min-[800px]:max-w-md min-[800px]:border-x min-[800px]:border-outline-variant/60 min-[800px]:shadow-sm">
+        <div className="relative mx-auto flex min-h-screen flex-col bg-background min-[800px]:max-w-md min-[800px]:border-x min-[800px]:border-outline-variant/60 min-[800px]:shadow-sm">
             <main
                 className={cn(
                     'flex-1',
