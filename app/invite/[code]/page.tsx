@@ -4,6 +4,60 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import prisma from '@/lib/prisma'
 
+async function acceptInvite(formData: FormData) {
+    'use server'
+    const code = String(formData.get('code') || '')
+    const groupId = String(formData.get('groupId') || '')
+    const groupName = String(formData.get('groupName') || '')
+
+    if (!code || !groupId) {
+        redirect('/')
+    }
+
+    const session = await auth()
+    if (!session?.user?.id) {
+        redirect(`/login?callbackUrl=/invite/${code}`)
+    }
+
+    const userId = session.user.id
+
+    const alreadyMember = await prisma.groupMember.findUnique({
+        where: { groupId_userId: { groupId, userId } },
+    })
+
+    if (!alreadyMember) {
+        await prisma.$transaction([
+            prisma.groupMember.create({
+                data: { groupId, userId, role: 'MEMBER' },
+            }),
+            prisma.invitation.update({
+                where: { code },
+                data: { usedCount: { increment: 1 } },
+            }),
+        ])
+
+        const otherMembers = await prisma.groupMember.findMany({
+            where: { groupId, NOT: { userId } },
+            select: { userId: true },
+        })
+
+        if (otherMembers.length > 0) {
+            const userName = session.user.name || 'Someone'
+            await prisma.notification.createMany({
+                data: otherMembers.map(({ userId: memberId }) => ({
+                    userId: memberId,
+                    type: 'MEMBER_JOINED' as const,
+                    title: `${userName} joined ${groupName}`,
+                    body: `${userName} has joined your group via invite link`,
+                    data: { groupId, userId },
+                })),
+            })
+        }
+    }
+
+    redirect(`/groups/${groupId}`)
+}
+
 export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
     const { code } = await params
     const session = await auth()
@@ -97,22 +151,10 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
                     </p>
                 </div>
 
-                <form
-                    action={async () => {
-                        'use server'
-                        const res = await fetch(
-                            `${process.env.NEXT_PUBLIC_APP_URL}/api/invite/${encodeURIComponent(code.trim())}`,
-                            {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', Cookie: '' },
-                            }
-                        )
-                        const data = await res.json()
-                        if (data.success) {
-                            redirect(`/groups/${invitation.groupId}`)
-                        }
-                    }}
-                >
+                <form action={acceptInvite}>
+                    <input type="hidden" name="code" value={code} />
+                    <input type="hidden" name="groupId" value={invitation.groupId} />
+                    <input type="hidden" name="groupName" value={invitation.group.name} />
                     <Button type="submit" size="xl" className="w-full">
                         Join {invitation.group.name}
                     </Button>

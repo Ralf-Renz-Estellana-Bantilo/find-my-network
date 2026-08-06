@@ -9,6 +9,7 @@ interface EmptyStateProps {
     action?: {
         label: string
         onClick: () => void
+        disabled?: boolean
     }
     className?: string
 }
@@ -29,7 +30,12 @@ export function EmptyState({ icon: Icon, title, description, action, className }
                 <p className="max-w-sm text-body-md text-muted-foreground">{description}</p>
             )}
             {action && (
-                <Button onClick={action.onClick} className="mt-6" size="lg">
+                <Button
+                    onClick={action.onClick}
+                    disabled={action.disabled}
+                    className="mt-6"
+                    size="lg"
+                >
                     {action.label}
                 </Button>
             )}

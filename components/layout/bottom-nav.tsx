@@ -36,9 +36,9 @@ export function BottomNav() {
     return (
         <nav
             aria-label="Primary"
-            className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant/60 bg-surface/85 backdrop-blur-xl backdrop-saturate-150"
+            className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 mx-auto border-t border-outline-variant/60 bg-surface/85 backdrop-blur-xl backdrop-saturate-150 min-[800px]:max-w-md"
         >
-            <div className="mx-auto flex h-16 max-w-lg items-stretch justify-around px-2">
+            <div className="flex h-16 items-stretch justify-around px-2">
                 {navItems.map(({ href, label, icon: Icon, activeIcon: ActiveIcon }) => {
                     const isActive =
                         pathname === href || (href !== '/' && pathname.startsWith(href))

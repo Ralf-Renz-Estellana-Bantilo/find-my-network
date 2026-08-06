@@ -102,7 +102,7 @@ export default function HomePage() {
                             title="No groups yet"
                             description="Create a group to start sharing locations with friends and family."
                             // eslint-disable-next-line no-empty-function
-                            action={{ label: 'Create Group', onClick: () => {} }}
+                            action={{ label: 'Create Group', disabled: true, onClick: () => {} }}
                             className="py-8"
                         />
                     ) : (

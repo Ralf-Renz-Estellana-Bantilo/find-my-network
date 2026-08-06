@@ -226,6 +226,11 @@
             transform 0.2s,
             box-shadow 0.2s;
     }
+    @media (min-width: 800px) {
+        .fab {
+            right: max(1rem, calc(50vw - 14rem + 1rem));
+        }
+    }
     .fab:active {
         transform: scale(0.95);
     }

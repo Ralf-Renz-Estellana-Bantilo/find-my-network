@@ -75,7 +75,7 @@ export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
                                 </motion.span>
                             ) : (
                                 <motion.span key="copy" className="flex items-center gap-1.5">
-                                    <IconCopy className="h-4 w-4" /> Copy Code
+                                    <IconCopy className="h-4 w-4" />
                                 </motion.span>
                             )}
                         </AnimatePresence>
@@ -104,7 +104,7 @@ export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
                                 </motion.span>
                             ) : (
                                 <motion.span key="copy" className="flex items-center gap-1.5">
-                                    <IconCopy className="h-4 w-4" /> Copy Link
+                                    <IconCopy className="h-4 w-4" />
                                 </motion.span>
                             )}
                         </AnimatePresence>
