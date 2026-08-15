@@ -788,7 +788,7 @@ export default function MapPage() {
 
                 {/* Group selector */}
                 {groups.length >= 1 && (
-                    <div className="no-scrollbar absolute left-4 right-16 top-[68px] z-20 flex gap-2 overflow-x-auto pb-1">
+                    <div className="no-scrollbar absolute left-4 right-4 top-[68px] z-20 flex gap-2 overflow-x-auto pb-1">
                         {groupId && (
                             <button
                                 onClick={() => router.push('/map')}

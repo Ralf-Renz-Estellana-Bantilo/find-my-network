@@ -2,7 +2,7 @@
 
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { cn, formatRelativeTime } from '@/lib/utils'
 import type { GroupWithDetails } from '@/types'
 import { IconLock, IconUsers, IconWorld } from '@tabler/icons-react'
 import { motion } from 'framer-motion'
@@ -36,7 +36,9 @@ export function GroupCard({ group, index = 0 }: GroupCardProps) {
                         </div>
                         <div className="flex items-center gap-1.5">
                             <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-                            <p className="text-body-md text-muted-foreground">Updated just now</p>
+                            <p className="text-body-md text-muted-foreground">
+                                Updated {formatRelativeTime(group.updatedAt)}
+                            </p>
                         </div>
                     </div>
 
