@@ -152,8 +152,42 @@ export function useGeolocation(options: UseGeolocationOptions = {}) {
     }, [onSuccess, onError, enableHighAccuracy, timeout])
 
     useEffect(() => {
-        startWatching()
-        return () => stopWatching()
+        if (!('geolocation' in navigator)) return
+
+        const nav = navigator as Navigator & {
+            permissions?: { query: (d: { name: PermissionName }) => Promise<PermissionStatus> }
+        }
+        if (!nav.permissions?.query) {
+            startWatching()
+            return () => stopWatching()
+        }
+
+        let permissionStatus: PermissionStatus | null = null
+        let cancelled = false
+
+        const handleChange = () => {
+            if (!permissionStatus) return
+            if (permissionStatus.state === 'granted') startWatching()
+            else stopWatching()
+        }
+
+        nav.permissions
+            .query({ name: 'geolocation' as PermissionName })
+            .then((status) => {
+                if (cancelled) return
+                permissionStatus = status
+                if (status.state === 'granted') startWatching()
+                status.addEventListener('change', handleChange)
+            })
+            .catch(() => {
+                if (!cancelled) startWatching()
+            })
+
+        return () => {
+            cancelled = true
+            permissionStatus?.removeEventListener('change', handleChange)
+            stopWatching()
+        }
     }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     return { ...state, startWatching, stopWatching, getCurrentPosition }

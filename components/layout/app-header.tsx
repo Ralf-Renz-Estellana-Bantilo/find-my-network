@@ -55,6 +55,8 @@ export function AppHeader({
                 className
             )}
         >
+            <div className="absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
+
             <div className="flex items-center gap-3">
                 {showBack ? (
                     <Link href={backHref} className="flex items-center gap-1">

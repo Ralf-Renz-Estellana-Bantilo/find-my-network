@@ -12,7 +12,7 @@ const actions = [
         label: 'Create\nGroup',
         icon: IconUserPlus,
         href: '/groups/create',
-        bg: 'bg-primary/10',
+        bg: 'bg-primary/10 backdrop-blur-sm',
         color: 'text-primary',
         requiresCreateGroup: true,
     },
@@ -20,7 +20,7 @@ const actions = [
         label: 'Join\nGroup',
         icon: IconUsers,
         href: '/groups/join',
-        bg: 'bg-primary/10',
+        bg: 'bg-primary/10 backdrop-blur-sm',
         color: 'text-primary-deep',
     },
     {

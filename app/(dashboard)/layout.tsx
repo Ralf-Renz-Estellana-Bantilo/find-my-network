@@ -1,5 +1,6 @@
 'use client'
 
+import { LocationPermissionDialog } from '@/components/location-permission-dialog'
 import { useGeolocation } from '@/hooks/use-geolocation'
 import { useGroups } from '@/hooks/use-groups'
 import { useNotifications } from '@/hooks/use-notifications'
@@ -36,5 +37,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )
     }
 
-    return <>{children}</>
+    return (
+        <>
+            {children}
+            <LocationPermissionDialog />
+        </>
+    )
 }

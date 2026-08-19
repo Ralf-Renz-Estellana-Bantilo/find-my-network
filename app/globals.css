@@ -78,9 +78,9 @@
     }
 
     .dark {
-        --background: 0 0% 8%;
+        --background: 0 0% 13%;
         --foreground: 0 0% 100%;
-        --card: 0 0% 11%;
+        --card: 0 0% 13%;
         --card-foreground: 0 0% 100%;
         --popover: 0 0% 13%;
         --popover-foreground: 0 0% 100%;
@@ -112,7 +112,7 @@
         --on-surface-variant: 0 0% 65%;
 
         --outline: 0 0% 32%;
-        --outline-variant: 0 0% 22%;
+        --outline-variant: 0 0% 40%;
 
         --ink: 0 0% 100%;
         --ink-secondary: 0 0% 90%;
