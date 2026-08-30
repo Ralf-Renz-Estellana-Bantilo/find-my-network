@@ -41,3 +41,9 @@ public/workbox-*.js
 public/worker-*.js
 public/sw.js.map
 public/workbox-*.js.map
+
+# claude code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.claude.json

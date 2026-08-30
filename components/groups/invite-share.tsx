@@ -89,7 +89,7 @@ export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
                     <Button
                         onClick={handleCopy}
                         size="sm"
-                        className="h-10 shrink-0 gap-1.5 rounded-sm bg-primary/10 px-3 text-primary hover:bg-primary hover:text-primary-foreground"
+                        className="h-10 shrink-0 gap-1.5 rounded-lg bg-primary/10 px-3 text-primary hover:bg-primary hover:text-primary-foreground"
                     >
                         <AnimatePresence mode="wait">
                             {copied ? (
@@ -120,7 +120,7 @@ export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
                             onClick={onRegenerate}
                             variant="outline"
                             size="icon"
-                            className="shrink-0"
+                            className="shrink-0 rounded-lg"
                         >
                             <IconRefresh className="h-4 w-4" />
                         </Button>
@@ -143,7 +143,7 @@ export function InviteShare({ inviteCode, onRegenerate }: InviteShareProps) {
                     </svg>
                 </div>
                 <p className="text-body-md text-primary/80">
-                    This link will expire in 24 hours. You can refresh the code in Group Settings
+                    This link will expire in 48 hours. You can refresh the code in Group Settings
                     anytime.
                 </p>
             </div>

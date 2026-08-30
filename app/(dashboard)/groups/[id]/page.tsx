@@ -181,7 +181,7 @@ export default function GroupDetailPage() {
                 </motion.div>
 
                 {/* Invite Share */}
-                {invitation && (
+                {invitation ? (
                     <section>
                         <h2 className="mb-3 text-title-lg font-semibold">Share Access</h2>
                         <InviteShare
@@ -190,6 +190,21 @@ export default function GroupDetailPage() {
                             onRegenerate={isOwner ? handleRegenerateInvite : undefined}
                         />
                     </section>
+                ) : (
+                    isOwner && (
+                        <section>
+                            <h2 className="mb-3 text-title-lg font-semibold">Share Access</h2>
+                            <div className="flex flex-col items-start gap-3 rounded-xl bg-surface-container-low p-5">
+                                <p className="text-body-md text-muted-foreground">
+                                    The invite link for this group has expired. Generate a new one
+                                    to share with others.
+                                </p>
+                                <Button onClick={handleRegenerateInvite} className="w-full gap-2">
+                                    Generate new invite link
+                                </Button>
+                            </div>
+                        </section>
+                    )
                 )}
 
                 {/* Members */}

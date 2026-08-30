@@ -76,7 +76,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                 groupId: id,
                 senderId: session.user.id,
                 maxUses: 100,
-                expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
             },
         })
 
